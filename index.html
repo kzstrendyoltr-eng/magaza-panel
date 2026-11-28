@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://hetxphlnfeetxglbscyq.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1f26" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mağaza">
+<title>Mağaza Paneli</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  /* Windows 11 Fluent look: Mica backdrop, NavigationView pane on the left (flyout on phones), 8px layered cards, 4px controls. */
+  --mica:#eef1f6; --mica2:#f6f4f1;
+  --layer:rgba(255,255,255,.74); --layer-solid:#ffffff; --layer-alt:rgba(255,255,255,.5);
+  --subtle:rgba(0,0,0,.037); --subtle2:rgba(0,0,0,.06);
+  --stroke:rgba(0,0,0,.0578); --stroke-strong:rgba(0,0,0,.1); --ctrl-bottom:rgba(0,0,0,.16);
+  --ink:#1a1a1a; --muted:#5f5f5f; --faint:#8a8a8a;
+  --accent:#005fb8; --accent-hover:#1a6fc2; --accent-ink:#ffffff; --accent-soft:rgba(0,95,184,.09);
+  --good:#0f7b0f; --good-soft:#dff6dd; --bad:#c42b1c; --bad-soft:#fde7e9; --warn:#9d5d00; --warn-soft:#fff4ce;
+  --c1:#005fb8; --c2:#ca5010; --c3:#038387; --c4:#8764b8; --c5:#69797e;
+  --shadow:0 2px 4px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.02);
+  --shadow-lg:0 8px 16px rgba(0,0,0,.14);
+  --sans:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
+  --pane:288px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --mica:#1c1f26; --mica2:#20201f;
+    --layer:rgba(255,255,255,.052); --layer-solid:#2b2b2b; --layer-alt:rgba(255,255,255,.03);
+    --subtle:rgba(255,255,255,.06); --subtle2:rgba(255,255,255,.09);
+    --stroke:rgba(255,255,255,.07); --stroke-strong:rgba(255,255,255,.12); --ctrl-bottom:rgba(255,255,255,.18);
+    --ink:#ffffff; --muted:#c5c5c5; --faint:#9a9a9a;
+    --accent:#60cdff; --accent-hover:#4cc2ff; --accent-ink:#000000; --accent-soft:rgba(96,205,255,.12);
+    --good:#6ccb5f; --good-soft:rgba(108,203,95,.14); --bad:#ff99a4; --bad-soft:rgba(255,153,164,.13); --warn:#fce100; --warn-soft:rgba(252,225,0,.12);
+    --c1:#60cdff; --c2:#f7894a; --c3:#4fd1c5; --c4:#b69df8; --c5:#a0aeb2;
+    --shadow:0 2px 4px rgba(0,0,0,.26); --shadow-lg:0 8px 16px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --mica:#1c1f26; --mica2:#20201f;
+  --layer:rgba(255,255,255,.052); --layer-solid:#2b2b2b; --layer-alt:rgba(255,255,255,.03);
+  --subtle:rgba(255,255,255,.06); --subtle2:rgba(255,255,255,.09);
+  --stroke:rgba(255,255,255,.07); --stroke-strong:rgba(255,255,255,.12); --ctrl-bottom:rgba(255,255,255,.18);
+  --ink:#ffffff; --muted:#c5c5c5; --faint:#9a9a9a;
+  --accent:#60cdff; --accent-hover:#4cc2ff; --accent-ink:#000000; --accent-soft:rgba(96,205,255,.12);
+  --good:#6ccb5f; --good-soft:rgba(108,203,95,.14); --bad:#ff99a4; --bad-soft:rgba(255,153,164,.13); --warn:#fce100; --warn-soft:rgba(252,225,0,.12);
+  --c1:#60cdff; --c2:#f7894a; --c3:#4fd1c5; --c4:#b69df8; --c5:#a0aeb2;
+  --shadow:0 2px 4px rgba(0,0,0,.26); --shadow-lg:0 8px 16px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--mica);background-image:radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--accent) 7%,transparent) 0%,transparent 55%),linear-gradient(160deg,var(--mica) 0%,var(--mica2) 100%);background-attachment:fixed;color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:28px;line-height:1.2} h2{font-size:15px} h3{font-size:14px}
+.num,td,th,.money,.v,.big{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:4px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+svg.ic{width:16px;height:16px;flex:none}
+
+/* ── shell: NavigationView ── */
+.app{display:flex;min-height:100%}
+.pane{position:sticky;top:0;height:100vh;width:var(--pane);flex:none;display:flex;flex-direction:column;padding:10px 6px 10px;gap:2px}
+.pane-head{display:flex;align-items:center;gap:10px;padding:8px 12px 18px}
+.appicon{width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#7b2cbf));display:grid;place-items:center;color:#fff;font:700 12px var(--display)}
+.pane-head b{font-size:12px;font-weight:400}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{position:relative;display:flex;align-items:center;gap:14px;height:38px;padding:0 12px;border-radius:5px;color:var(--ink);text-decoration:none;font-size:14px}
+.nav a:hover{background:var(--subtle)}
+.nav a:active{background:var(--subtle2)}
+.nav a[aria-current="page"]{background:var(--subtle2)}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--accent)}
+.nav .badge{margin-left:auto;min-width:18px;height:18px;padding:0 6px;border-radius:99px;background:var(--warn);color:#fff;font-size:11px;font-weight:600;display:inline-grid;place-items:center}
+:root[data-theme="dark"] .nav .badge{color:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nav .badge{color:#000}}
+.pane-foot{margin-top:auto;padding:12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.titlebar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(22px + env(safe-area-inset-top)) 36px 14px;background:linear-gradient(var(--mica) 70%,transparent)}
+.titlebar h1{flex:1;min-width:0}
+.icon-btn.hamb{display:none}
+.scrim{display:none}
+main{padding:4px 36px 96px;display:flex;flex-direction:column;gap:12px;max-width:1180px;width:100%}
+@media (max-width:860px){
+  .pane{position:fixed;left:0;top:0;z-index:60;background:var(--layer-solid);box-shadow:var(--shadow-lg);border-right:1px solid var(--stroke);transform:translateX(-102%);transition:transform .22s cubic-bezier(.1,.9,.2,1);width:min(300px,86vw)}
+  .pane.open{transform:none}
+  .scrim{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.3)}
+  .scrim.open{display:block}
+  .icon-btn.hamb{display:grid}
+  .titlebar{padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
+  .titlebar h1{font-size:20px}
+  main{padding:4px 14px 96px}
+}
+
+/* ── controls ── */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--layer);border:1px solid var(--stroke);color:var(--muted);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ok{background:var(--good)} .dot.err{background:var(--bad)} .dot.run{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.icon-btn{width:34px;height:32px;border-radius:4px;border:1px solid var(--stroke);border-bottom-color:var(--ctrl-bottom);background:var(--layer-solid);display:grid;place-items:center;color:var(--ink)}
+.icon-btn.flat{border-color:transparent;background:transparent}
+.icon-btn:hover{background:color-mix(in srgb,var(--layer-solid) 92%,var(--ink))}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn{height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--stroke);border-bottom-color:var(--ctrl-bottom);background:var(--layer-solid);font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:color-mix(in srgb,var(--layer-solid) 94%,var(--ink))}
+.btn.primary{background:var(--accent);border-color:color-mix(in srgb,var(--accent) 85%,#fff);border-bottom-color:color-mix(in srgb,var(--accent) 70%,#000);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],input[type=date],input[type=password],input[type=search],select{height:32px;background:var(--layer-solid);border:1px solid var(--stroke-strong);border-bottom:1px solid var(--ctrl-bottom);border-radius:4px;padding:0 10px;width:100%;min-width:0;outline:none}
+input:hover,select:hover{background:color-mix(in srgb,var(--layer-solid) 96%,var(--ink))}
+input:focus,select:focus{border-bottom:2px solid var(--accent);padding-bottom:0}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (min-width:900px){.form-grid{grid-template-columns:1fr 1fr 1fr 2fr auto;align-items:end}}
+
+/* SelectorBar for periods */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:6px;background:var(--subtle);border:1px solid var(--stroke);overflow-x:auto;scrollbar-width:none;max-width:100%;align-self:flex-start}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:none;background:transparent;height:28px;padding:0 12px;border-radius:4px;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--layer-solid);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+
+/* ── cards ── */
+.card{background:var(--layer);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);border:1px solid var(--stroke);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:980px){.grid2{grid-template-columns:1.1fr .9fr}}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,var(--layer-solid)) 0%,var(--layer-solid) 70%)}
+.hero .lbl{font-size:13px;color:var(--muted)}
+.hero .big{font:600 40px/1.1 var(--display);letter-spacing:-.01em;color:var(--ink)}
+.hero .row{display:flex;gap:6px;flex-wrap:wrap}
+.hero .pill{font-size:12px;padding:3px 9px;border-radius:4px;background:var(--subtle2);color:var(--ink)}
+.spark{width:100%;height:70px;display:block;color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:980px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--layer);border:1px solid var(--stroke);border-radius:8px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font:600 20px var(--display)}
+.kpi .s{font-size:12px;color:var(--muted)}
+.kpi a{color:var(--accent)!important;text-decoration:none}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--subtle2);gap:2px}
+.stack i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;font-size:13px;align-items:center}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+.legend .p{color:var(--muted);text-align:right;font-size:12px}
+.legend .a{text-align:right;font-weight:600}
+
+/* tables */
+.scroll{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--stroke);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--layer-solid)}
+thead th{font-size:12px;color:var(--muted);font-weight:400;border-bottom:1px solid var(--stroke-strong)}
+tbody tr:hover td{background:color-mix(in srgb,var(--layer-solid) 96%,var(--ink))}
+tr.total td{font-weight:600;border-top:1px solid var(--stroke-strong)}
+tr.big td{font:600 15px var(--display)}
+tr.minor td{color:var(--muted);font-size:12px}
+details.card{padding:0;gap:0;overflow:hidden;background:var(--layer-solid)}
+details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+details summary:hover{background:var(--subtle)}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{border-bottom:1px solid var(--stroke)}
+details > :not(summary){margin:0 18px}
+details > .scroll{margin:6px 0 0;padding:0 18px}
+details > .small{padding:10px 0 14px}
+details summary .chev{transition:transform .15s}
+details[open] summary .chev{transform:rotate(180deg)}
+
+/* InfoBar */
+.note{border-radius:4px;padding:10px 14px 10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--stroke);color:var(--ink)}
+.note::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;margin-right:2px}
+.note > span{flex:1;min-width:200px}
+.note.warn{background:var(--warn-soft)} .note.warn::before{background:var(--warn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4v5M8 11.2v.1' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.note.info{background:var(--accent-soft)} .note.info::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 7v5M8 4.6v.1' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.note a,.note button.link{color:var(--accent);font-weight:600;background:none;border:none;padding:0;text-decoration:none}
+
+/* products */
+.plist{display:flex;flex-direction:column;margin:0 -18px}
+.prow{display:grid;grid-template-columns:1fr 128px;gap:4px 14px;padding:12px 18px;border-top:1px solid var(--stroke);align-items:center}
+.prow:hover{background:var(--subtle)}
+.pname{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pmeta{grid-column:1 / -1;display:flex;gap:2px 16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.pmeta b{color:var(--ink);font-weight:600}
+.cost{position:relative}
+.cost input{text-align:right;padding-right:26px}
+.cost span{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.cost input.empty{border-color:color-mix(in srgb,var(--warn) 50%,transparent);border-bottom-color:var(--warn)}
+.cost input.dirty{border-bottom:2px solid var(--accent);background:var(--accent-soft)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--layer-solid);border-top:1px solid var(--stroke);box-shadow:0 -8px 16px rgba(0,0,0,.08);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}
+.savebar.show{transform:none;visibility:visible}
+.savebar-in{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media (min-width:861px){.savebar{left:var(--pane)}}
+
+/* marketplaces */
+.mgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:760px){.mgrid{grid-template-columns:1fr 1fr}}
+.mcard{background:var(--layer);border:1px solid var(--stroke);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.mhead{display:flex;align-items:center;gap:12px}
+.mono{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font:600 14px var(--display);color:#fff;flex:none}
+.mhead .t{flex:1;min-width:0}
+.mhead .t small{display:block;color:var(--muted);font-size:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:4px;white-space:nowrap}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.active{background:var(--good-soft);color:var(--good)}
+.status.waiting_module{background:var(--accent-soft);color:var(--accent)}
+.status.needs_keys{background:var(--subtle2);color:var(--muted)}
+.status.error{background:var(--bad-soft);color:var(--bad)}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mstats div{background:var(--subtle);border-radius:4px;padding:8px 10px}
+.mstats small{display:block;color:var(--muted);font-size:11px}
+.mstats b{font:600 14px var(--display)}
+.addgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:760px){.addgrid{grid-template-columns:repeat(4,1fr)}}
+.addbtn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--stroke);border-bottom-color:var(--ctrl-bottom);background:var(--layer-solid);border-radius:6px;padding:14px}
+.addbtn:hover{background:color-mix(in srgb,var(--layer-solid) 95%,var(--ink))}
+.addbtn b{font-size:14px;font-weight:600}
+.addbtn small{color:var(--muted);font-size:12px}
+
+/* ContentDialog */
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.32);display:none;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+.sheet{background:var(--layer-solid);width:100%;max-width:500px;max-height:90vh;overflow:auto;border-radius:8px;border:1px solid var(--stroke);box-shadow:0 32px 64px rgba(0,0,0,.28);padding:24px 24px 0;display:flex;flex-direction:column;gap:14px;animation:pop .16s cubic-bezier(.1,.9,.2,1)}
+@keyframes pop{from{transform:scale(1.04);opacity:0}}
+.sheet .grab{display:none}
+.sheet #mpForm > div:last-child{margin:6px -24px 0;padding:20px 24px;background:var(--subtle);border-top:1px solid var(--stroke)}
+.help{background:var(--subtle);border:1px solid var(--stroke);border-radius:4px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.help b{color:var(--ink);font-weight:600}
+.secret-wrap{position:relative;display:block}
+.secret-wrap button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;color:var(--accent);font-size:12px;padding:4px 6px;border-radius:4px}
+.saved-tag{font-size:11px;color:var(--good);font-weight:400}
+.result{border-radius:4px;padding:10px 12px;font-size:13px;border:1px solid var(--stroke)}
+.result.ok{background:var(--good-soft)} .result.err{background:var(--bad-soft)} .result.run{background:var(--accent-soft)}
+
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.skel{color:transparent!important;background:linear-gradient(90deg,var(--subtle2),var(--subtle),var(--subtle2));background-size:200% 100%;border-radius:4px;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.view{display:none;flex-direction:column;gap:12px}
+.view.on{display:flex;animation:enter .18s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+.exp-row{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;margin:0 -18px;border-top:1px solid var(--stroke);align-items:center}
+.exp-row:first-of-type{border-top:none}
+.x{border:none;background:none;color:var(--bad);font-size:13px;padding:4px 8px;border-radius:4px}
+.x:hover{background:var(--bad-soft)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* giriş ekranı */
+.gate{min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.gate-card{width:100%;max-width:380px;background:var(--layer-solid);border:1px solid var(--stroke);border-radius:8px;box-shadow:0 32px 64px rgba(0,0,0,.14);padding:28px 26px;display:flex;flex-direction:column;gap:16px}
+.gate-card .appicon{width:40px;height:40px;border-radius:9px;font-size:20px}
+.gate-card h2{font-size:20px}
+.gate-card form{display:flex;flex-direction:column;gap:12px}
+.gate-card .btn{justify-content:center;height:36px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.pane-foot .link{background:none;border:none;color:var(--muted);padding:6px 0;text-align:left;font-size:12px;display:flex;align-items:center;gap:8px}
+.pane-foot .link:hover{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="appicon" aria-hidden="true">₺</span>
+    <div><h2 id="gateTitle">Mağaza Paneli</h2><div class="small muted" id="gateSub">Devam etmek için şifrenizi girin.</div></div>
+    <form id="loginForm" autocomplete="on">
+      <label class="f">Şifre<input type="password" id="loginPass" autocomplete="current-password" required></label>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn primary" type="submit" id="loginBtn">Giriş yap</button>
+    </form>
+    <form id="setupForm" autocomplete="off" hidden>
+      <label class="f">Kurulum kodu<input type="text" id="setupCode" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required></label>
+      <label class="f">Yeni şifre (en az 8 karakter)<input type="password" id="setupPass" autocomplete="new-password" minlength="8" required></label>
+      <label class="f">Yeni şifre tekrar<input type="password" id="setupPass2" autocomplete="new-password" minlength="8" required></label>
+      <div class="err" id="setupErr" role="alert"></div>
+      <button class="btn primary" type="submit" id="setupBtn">Şifreyi belirle ve gir</button>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+<aside class="pane" id="pane" aria-label="Menü">
+  <div class="pane-head"><span class="appicon" aria-hidden="true">₺</span><b>Mağaza Paneli</b></div>
+  <nav class="nav" aria-label="Bölümler">
+    <a href="#ozet" data-tab="ozet"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 13.5v-4M6.2 13.5v-7M9.8 13.5v-5M13.5 13.5v-10"/></svg>Özet</a>
+    <a href="#urunler" data-tab="urunler"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 1.8 13.8 5v6L8 14.2 2.2 11V5L8 1.8Z"/><path d="M2.4 5.1 8 8.2l5.6-3.1M8 8.2v6"/></svg>Ürünler<span class="badge" id="costBadge" hidden></span></a>
+    <a href="#pazaryerleri" data-tab="pazaryerleri"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 6.2h11l-.8-3.2H3.3l-.8 3.2Z"/><path d="M3.2 6.2v7h9.6v-7M6.5 13.2V9.5h3v3.7"/></svg>Pazaryerleri</a>
+  </nav>
+  <div class="pane-foot">
+    <span>Tutarlar KDV dahil · saatlik güncellenir</span>
+    <button class="link" type="button" id="pwBtn"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Şifreyi değiştir</button>
+    <button class="link" type="button" id="outBtn"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6"/></svg>Çıkış yap</button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="content">
+<header class="titlebar">
+  <button class="icon-btn flat hamb" id="hamb" type="button" aria-label="Menüyü aç"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+  <h1 id="pageTitle">Özet</h1>
+  <span class="chip" id="syncChip"><span class="dot" id="syncDot"></span><span id="syncTxt">Bağlanıyor…</span></span>
+  <button class="icon-btn" id="syncBtn" type="button" aria-label="Şimdi güncelle" title="Şimdi güncelle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></button>
+</header>
+<main>
+  <section class="view" id="v-ozet">
+    <div class="seg" id="periods" role="group" aria-label="Dönem"></div>
+    <div id="ozet-body">
+      <div class="card hero"><span class="lbl">Net kâr</span><span class="big skel">00.000 ₺</span><span class="small muted">Yükleniyor…</span></div>
+    </div>
+  </section>
+  <section class="view" id="v-urunler">
+    <div class="card">
+      <div class="card-h"><h2>Ürünler ve alış maliyetleri</h2><span class="small muted" id="pcount"></span></div>
+      <div class="small muted">Birim alış maliyetini KDV dahil girin (kargo ve paket hariç). Bir kez girmeniz yeter; tüm dönemlerin kârı buna göre hesaplanır.</div>
+      <input type="search" id="psearch" placeholder="Ürün adı veya barkod ara" aria-label="Ürün ara">
+      <div class="plist" id="plist"><div class="empty">Yükleniyor…</div></div>
+    </div>
+  </section>
+  <section class="view" id="v-pazaryerleri">
+    <div class="note info"><span>Pazaryeri bilgileri sunucudaki şifreli kasada saklanır. Kaydettikten sonra panelde bile tekrar gösterilmez, GitHub'a hiç gitmez.</span></div>
+    <div class="mgrid" id="mconnected"></div>
+    <div class="card"><div class="card-h"><h2>Pazaryeri ekle</h2></div><div class="addgrid" id="madd"></div></div>
+  </section>
+</main>
+</div>
+</div>
+
+<div class="savebar" id="savebar" role="region" aria-label="Kaydedilmemiş maliyetler">
+  <div class="savebar-in"><span id="saveTxt" class="small"></span><div style="display:flex;gap:8px"><button class="btn ghost" id="discard" type="button">Vazgeç</button><button class="btn primary" id="saveCosts" type="button">Kaydet</button></div></div>
+</div>
+<div class="overlay" id="overlay" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet"></div></div>
+
+<script>
+"use strict";
+// Bu dosyada gizli bilgi yoktur. Aşağıdaki anahtar Supabase'in herkese açık (publishable) anahtarıdır;
+// tablolar kilitli olduğu için tek başına hiçbir veriye erişemez. Her istek giriş sonrası alınan oturum anahtarını ister.
+const SB_URL = "https://hetxphlnfeetxglbscyq.supabase.co";
+const SB_KEY = "sb_publishable_T5Jcwt8W1SjUbmJ0WyrJ1Q_IA-AzJMf";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (v) => nf.format(Math.round(Number(v) || 0)) + " ₺";
+const MONTHS = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const mLabel = (m) => { const [y, mo] = m.split("-"); return MONTHS[+mo - 1] + " " + y.slice(2); };
+const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let token = store.get("mp_token");
+let report = null, products = [], markets = [], period = store.get("mp_period") || "this", tab = "ozet";
+
+// ── sunucu ──
+const ERR = { SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
+async function rpc(fn, args = {}) {
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: JSON.stringify(args) }); }
+  catch { throw new Error("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin."); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
+  if (!r.ok) {
+    const msg = j?.message || t;
+    if (/OTURUM_GECERSIZ/.test(msg)) { showGate("Oturumunuz sona erdi, tekrar giriş yapın."); throw new Error("oturum"); }
+    throw new Error(msg);
+  }
+  if (j && j.error) throw new Error(ERR[j.error] || j.error);
+  return j;
+}
+const authed = (fn, args = {}) => rpc(fn, { p_token: token, ...args });
+
+// ── giriş ──
+async function showGate(msg) {
+  token = null; store.set("mp_token", null);
+  $("#app").hidden = true; $("#gate").hidden = false; $("#savebar").classList.remove("show");
+  let st = null; try { st = await rpc("app_status"); } catch (e) { $("#loginErr").textContent = e.message; }
+  const setup = st && !st.password_set;
+  $("#loginForm").hidden = setup; $("#setupForm").hidden = !setup;
+  $("#gateTitle").textContent = setup ? "İlk kurulum" : "Mağaza Paneli";
+  $("#gateSub").textContent = setup ? "Size verilen kurulum kodunu girip panelin şifresini belirleyin. Kod tek kullanımlıktır." : (msg || "Devam etmek için şifrenizi girin.");
+  setTimeout(() => (setup ? $("#setupCode") : $("#loginPass")).focus(), 50);
+}
+function enter(tok) { token = tok; store.set("mp_token", tok); $("#gate").hidden = true; $("#app").hidden = false; route(); load(); }
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const b = $("#loginBtn"); b.disabled = true; $("#loginErr").textContent = "";
+  try { const r = await rpc("app_login", { p_pass: $("#loginPass").value, p_agent: navigator.userAgent.slice(0, 120) }); $("#loginPass").value = ""; enter(r.token); }
+  catch (err) { $("#loginErr").textContent = err.message; }
+  b.disabled = false;
+});
+$("#setupForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#setupErr").textContent = "";
+  if ($("#setupPass").value !== $("#setupPass2").value) { $("#setupErr").textContent = "Şifreler aynı değil."; return; }
+  const b = $("#setupBtn"); b.disabled = true;
+  try { const r = await rpc("app_setup", { p_code: $("#setupCode").value.trim().toUpperCase(), p_new: $("#setupPass").value }); enter(r.token); }
+  catch (err) { $("#setupErr").textContent = err.message; }
+  b.disabled = false;
+});
+$("#outBtn").onclick = async () => { try { await rpc("app_logout", { p_token: token }); } catch {} showGate("Çıkış yaptınız."); };
+
+// ── yönlendirme ──
+const TITLES = { ozet: "Özet", urunler: "Ürünler", pazaryerleri: "Pazaryerleri" };
+function route() {
+  const h = location.hash.replace("#", "");
+  tab = TITLES[h] ? h : "ozet";
+  $$(".nav a").forEach((a) => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
+  $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
+  $("#pageTitle").textContent = TITLES[tab]; document.title = TITLES[tab] + " · Mağaza Paneli";
+  togglePane(false); window.scrollTo({ top: 0 });
+}
+addEventListener("hashchange", route);
+function togglePane(open) { $("#pane").classList.toggle("open", open); $("#scrim").classList.toggle("open", open); }
+$("#hamb").onclick = () => togglePane(true);
+$("#scrim").onclick = () => togglePane(false);
+
+// ── pazaryeri kataloğu ──
+const MP = {
+  trendyol: { name: "Trendyol", ab: "TY", color: "var(--c2)", fields: [["seller_id", "Satıcı ID (Cari ID)", false], ["api_key", "API Key", true], ["api_secret", "API Secret", true]],
+    help: "<b>Nereden alınır:</b> Trendyol Satıcı Paneli → Hesap Bilgilerim → Entegrasyon Bilgileri. Değerleri elle yazmayın; yanlarındaki kopyala düğmesiyle kopyalayıp yapıştırın (büyük I ile küçük l kolayca karışır)." },
+  hepsiburada: { name: "Hepsiburada", ab: "HB", color: "var(--c1)", fields: [["merchant_id", "Merchant ID", false], ["api_user", "API kullanıcı adı", false], ["api_pass", "API şifresi / servis anahtarı", true]],
+    help: "<b>Nereden alınır:</b> merchant.hepsiburada.com → Yardım → Satıcı Destek → Talep Formu'nda “API Entegrasyon İşlemleri”. Bilgiler kayıtlı e-postanıza gelir." },
+  n11: { name: "N11", ab: "N1", color: "var(--c4)", fields: [["api_key", "API Key (App Key)", true], ["api_secret", "API Secret (App Secret)", true]],
+    help: "<b>Nereden alınır:</b> N11 Mağaza Paneli'nin API / entegrasyon bölümünden. Bulamazsanız N11 satıcı destekten “API anahtarı” isteyebilirsiniz." },
+  amazon_tr: { name: "Amazon Türkiye", ab: "AZ", color: "var(--c5)", fields: [["seller_id", "Satıcı ID (Merchant Token)", false], ["lwa_client_id", "LWA Client ID", false], ["lwa_client_secret", "LWA Client Secret", true], ["refresh_token", "Refresh Token", true]],
+    help: "<b>Önemli:</b> Amazon'da sadece anahtar yetmez; Seller Central'da geliştirici kaydı ve uygulama yetkilendirmesi gerekir (Uygulamalar ve Hizmetler → Uygulama Geliştir)." },
+  pazarama: { name: "Pazarama", ab: "PZ", color: "var(--c3)", fields: [["api_key", "API Key (Client ID)", true], ["api_secret", "API Secret (Client Secret)", true]],
+    help: "<b>Nereden alınır:</b> Pazarama satıcı panelinin entegrasyon bölümünden. Bulamazsanız satıcı destekten API bilgisi isteyebilirsiniz." },
+};
+const STATUS = { active: "Bağlı", waiting_module: "Bilgiler kayıtlı", needs_keys: "Test bekliyor", error: "Bağlantı hatası" };
+
+const PERIODS = [["this", "Bu ay"], ["last", "Geçen ay"], ["3m", "Son 3 ay"], ["6m", "Son 6 ay"], ["ytd", "Bu yıl"], ["12m", "12 ay"]];
+function range(p) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  return ({ this: [new Date(y, m, 1), n], last: [new Date(y, m - 1, 1), new Date(y, m, 0)], "3m": [new Date(y, m - 2, 1), n], "6m": [new Date(y, m - 5, 1), n], ytd: [new Date(y, 0, 1), n], "12m": [new Date(y, m - 11, 1), n] })[p] || [new Date(y, m, 1), n];
+}
+
+// ── senkron durumu ──
+function setSync(state, text, title = "") { $("#syncDot").className = "dot " + state; $("#syncTxt").textContent = text; $("#syncChip").title = title; }
+function syncStatus(ls) {
+  if (!ls) return setSync("", "Veri yok");
+  const t = new Date(ls.finished_at || ls.started_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  if (!ls.finished_at) return setSync("run", "Güncelleniyor");
+  if (ls.ok) return setSync("ok", t);
+  setSync("err", "Hata · " + t, ls.err || "");
+}
+
+// ── yükleme ──
+async function load() {
+  const [a, b] = range(period);
+  try {
+    const d = await authed("app_dashboard", { p_from: iso(a), p_to: iso(b) });
+    report = d.report || {}; products = d.products || []; markets = d.markets || [];
+    renderAll();
+  } catch (e) { if (e.message !== "oturum") showErr(e); }
+}
+function showErr(e) {
+  $("#ozet-body").innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div><div style="display:flex;justify-content:center"><button class="btn" type="button" id="retry">Tekrar dene</button></div></div>`;
+  $("#retry").onclick = load; setSync("err", "Bağlantı yok");
+}
+function renderAll() { syncStatus(report.last_sync); renderPeriods(); renderOzet(); renderProducts(); renderMarkets(); }
+
+// ── Özet ──
+function renderPeriods() { $("#periods").innerHTML = PERIODS.map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${k === period}">${t}</button>`).join(""); }
+$("#periods").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (!b) return; period = b.dataset.p; store.set("mp_period", period); renderPeriods(); load(); });
+
+const LINES = [
+  ["gross", "Brüt satış", 1], ["returns", "İadeler", -1], ["discounts", "İndirim ve kupon", -1], ["net_sales", "Net satış", 1, "total"],
+  ["commission", "Komisyon", -1], ["cargo", "Kargo", -1], ["service_fee", "Platform hizmet bedeli", -1], ["ads", "Pazaryeri reklamı", -1], ["other_ded", "Diğer kesintiler", -1],
+  ["cogs", "Ürün maliyeti", -1], ["net_profit", "Net kâr", 1, "total big"],
+  ["stopaj", "Bilgi: e-ticaret stopajı", 0.5, "minor"], ["units_sold", "Satılan adet", 0, "minor"], ["units_returned", "İade adet", 0, "minor"],
+];
+const totals = (months) => { const t = {}; for (const [k] of LINES) t[k] = months.reduce((s, m) => s + (Number(m[k]) || 0), 0); return t; };
+
+function renderOzet() {
+  const months = report.months || [];
+  const t = totals(months);
+  const ded = { commission: t.commission, cargo: t.cargo, service_fee: t.service_fee, ads: t.ads, other_ded: t.other_ded };
+  const dedSum = Object.values(ded).reduce((a, b) => a + b, 0);
+  const margin = t.net_sales ? (t.net_profit / t.net_sales) * 100 : 0;
+  const sold = new Map((report.products || []).map((p) => [p.barcode, p]));
+  const missing = products.filter((p) => p.unit_cost == null && sold.has(p.barcode)).length;
+  const pend = report.pending || {};
+  const [a, b] = range(period);
+  const periodTxt = a.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) + " – " + b.toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+  const ty = markets.find((m) => m.code === "trendyol");
+
+  if (!ty || ty.status !== "active") {
+    $("#ozet-body").innerHTML = `<div class="card"><div class="card-h"><h2>Hoş geldiniz</h2></div><div class="muted">Başlamak için Trendyol mağazanızı bağlayın. Bilgileri girdikten sonra sistem son 12 ayın verisini kendiliğinden yükler (yaklaşık 15 dakika).</div><div><a class="btn primary" href="#pazaryerleri">Trendyol'u bağla</a></div></div>`;
+    return;
+  }
+  if (!months.length) {
+    $("#ozet-body").innerHTML = `<div class="card"><div class="empty">Bu dönemde satış kaydı yok.<br><span class="small">${periodTxt}${report.first_data ? "" : " · Geçmiş veriler yükleniyor olabilir."}</span></div></div>`;
+    return;
+  }
+  const dedRows = [["commission", "Komisyon", "var(--c1)"], ["cargo", "Kargo", "var(--c2)"], ["service_fee", "Hizmet bedeli", "var(--c3)"], ["ads", "Reklam", "var(--c4)"], ["other_ded", "Diğer", "var(--c5)"]].filter(([k]) => ded[k] > 0);
+  const cell = (k, sign, v) => {
+    const n = Number(v) || 0;
+    if (sign === 0) return nf.format(n);
+    if (sign === 0.5) return n ? money(n) : "–";
+    if (!n) return "–";
+    if (k === "net_profit") return `<span class="${n < 0 ? "neg" : "pos"}">${money(n)}</span>`;
+    const shown = sign < 0 ? -n : n;
+    return (shown < 0 ? "−" : "") + money(Math.abs(n));
+  };
+  const multi = months.length > 1;
+  $("#ozet-body").innerHTML = `
+  <div style="display:flex;flex-direction:column;gap:12px">
+  ${missing ? `<div class="note warn"><span><b>${missing} ürünün</b> alış maliyeti girilmemiş; kâr olduğundan yüksek görünüyor.</span><a href="#urunler">Maliyetleri gir</a></div>` : ""}
+  <div class="grid2">
+    <div class="card hero">
+      <span class="lbl">Net kâr · ${esc(periodTxt)}</span>
+      <span class="big">${money(t.net_profit)}</span>
+      <div class="row"><span class="pill">Marj %${nf2.format(margin)}</span><span class="pill">${nf.format(t.units_sold - t.units_returned)} adet</span>${pend.packages ? `<span class="pill">${nf.format(pend.packages)} paket yolda</span>` : ""}</div>
+      ${multi ? spark(months) : ""}
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Kesintiler nereye gidiyor?</h2><span class="small muted">${money(dedSum)}</span></div>
+      <div class="stack" role="img" aria-label="Kesinti dağılımı">${dedRows.map(([k, , c]) => `<i style="width:${(ded[k] / (dedSum || 1)) * 100}%;background:${c}"></i>`).join("")}</div>
+      <div class="legend">${dedRows.map(([k, l, c]) => `<span><span class="sw" style="background:${c}"></span>${l}</span><span class="p">%${nf.format((ded[k] / (t.net_sales || 1)) * 100)} satışın</span><span class="a">${money(ded[k])}</span>`).join("")}</div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span class="k">Net satış</span><span class="v">${money(t.net_sales)}</span><span class="s">brüt ${money(t.gross)}</span></div>
+    <div class="kpi"><span class="k">Pazaryeri kesintisi</span><span class="v">${money(dedSum)}</span><span class="s">%${nf.format((dedSum / (t.net_sales || 1)) * 100)} satışın</span></div>
+    <div class="kpi"><span class="k">Ürün maliyeti</span><span class="v">${money(t.cogs)}</span><span class="s">${missing ? `<span style="color:var(--warn)">${missing} ürün eksik</span>` : "tüm ürünler girili"}</span></div>
+    <div class="kpi"><span class="k">Yoldaki siparişler</span><span class="v">${money(pend.amount)}</span><span class="s">${nf.format(pend.packages || 0)} paket, teslimatta hesaba geçer</span></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h2>Pazaryerleri</h2><a href="#pazaryerleri" class="small" style="color:var(--accent);text-decoration:none">Yönet</a></div>
+    ${markets.map((m) => { const d = MP[m.code] || { ab: m.name.slice(0, 2).toUpperCase(), color: "var(--c5)" }; const has = m.code === "trendyol";
+      return `<div class="exp-row"><span style="display:flex;align-items:center;gap:10px"><span class="mono" style="width:30px;height:30px;border-radius:6px;font-size:12px;background:${d.color}">${d.ab}</span><span><b style="font-size:14px;font-weight:600">${esc(m.name)}</b><br><span class="small muted">${has ? nf.format(t.units_sold) + " adet satış" : STATUS[m.status] || ""}</span></span></span><b class="money">${has ? money(t.net_sales) : "–"}</b></div>`; }).join("")}
+  </div>
+  <details class="card" ${innerWidth > 860 ? "open" : ""}>
+    <summary><h2>Gelir tablosu</h2><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="scroll"><table>
+      <thead><tr><th></th>${multi ? months.map((m) => `<th>${mLabel(m.month)}</th>`).join("") : ""}<th>Toplam</th></tr></thead>
+      <tbody>${LINES.map(([k, l, s, c]) => `<tr class="${c || ""}"><td>${l}</td>${multi ? months.map((m) => `<td>${cell(k, s, m[k])}</td>`).join("") : ""}<td>${cell(k, s, t[k])}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <div class="small muted">Satışlar teslimatta, kargo faturaları toplu olarak hesaba düşer. Stopaj vergiden mahsup edildiği için gider sayılmaz.</div>
+  </details>
+  </div>`;
+}
+function spark(months) {
+  const W = 300, H = 70, vals = months.map((m) => Number(m.net_profit) || 0);
+  const max = Math.max(1, ...vals), min = Math.min(0, ...vals), sp = max - min || 1, bw = W / vals.length, base = H - 14;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Aylık net kâr">${vals.map((v, i) => {
+    const h = Math.max(2, (Math.abs(v) / sp) * (H - 18)); const y = v >= 0 ? base - h : base;
+    return `<rect x="${i * bw + bw * 0.22}" y="${y}" width="${bw * 0.56}" height="${h}" rx="3" fill="currentColor" opacity="${i === vals.length - 1 ? 1 : 0.4}"/><text x="${i * bw + bw / 2}" y="${H - 2}" font-size="9" text-anchor="middle" fill="var(--muted)">${mLabel(months[i].month)}</text>`; }).join("")}</svg>`;
+}
+
+// ── Ürünler ──
+function renderProducts() {
+  const sold = new Map((report.products || []).map((p) => [p.barcode, p]));
+  const q = ($("#psearch").value || "").toLocaleLowerCase("tr");
+  const rows = [...products].filter((p) => !q || (p.name || "").toLocaleLowerCase("tr").includes(q) || (p.barcode || "").toLowerCase().includes(q))
+    .sort((a, b) => (a.unit_cost == null) - (b.unit_cost == null) || (Number(sold.get(b.barcode)?.revenue) || 0) - (Number(sold.get(a.barcode)?.revenue) || 0));
+  const missing = products.filter((p) => p.unit_cost == null).length;
+  $("#costBadge").hidden = !missing; $("#costBadge").textContent = missing;
+  $("#pcount").textContent = `${products.length} ürün · ${missing} maliyet eksik`;
+  if (!products.length) { $("#plist").innerHTML = `<div class="empty">Ürünler ilk veri çekiminden sonra listelenir.</div>`; return; }
+  $("#plist").innerHTML = rows.map((p) => { const s = sold.get(p.barcode); const net = s ? s.sold - s.returned : 0;
+    return `<div class="prow">
+      <div style="min-width:0"><div class="pname">${esc(p.name)}</div><div class="small muted">${esc(p.barcode)}</div></div>
+      <div class="cost"><input type="number" step="0.01" min="0" inputmode="decimal" class="${p.unit_cost == null ? "empty" : ""}" data-bc="${esc(p.barcode)}" data-name="${esc(p.name)}" data-orig="${p.unit_cost ?? ""}" value="${p.unit_cost ?? ""}" placeholder="Maliyet" aria-label="${esc(p.name)} birim maliyet"><span>₺</span></div>
+      <div class="pmeta"><span>Bu dönem <b>${s ? nf.format(net) : 0} adet</b></span><span>Ciro <b>${s ? money(s.revenue) : "–"}</b></span><span>Komisyon <b>${s ? money(s.commission) : "–"}</b></span>${s ? `<span>Kâr <b class="${p.unit_cost == null ? "" : s.profit < 0 ? "neg" : "pos"}">${p.unit_cost == null ? "maliyet bekliyor" : money(s.profit)}</b></span>` : ""}</div>
+    </div>`; }).join("") || `<div class="empty">Aramayla eşleşen ürün yok.</div>`;
+  $$("#plist input").forEach((i) => i.addEventListener("input", () => { i.classList.toggle("dirty", i.value !== i.dataset.orig); updateSavebar(); }));
+  updateSavebar();
+}
+$("#psearch").addEventListener("input", renderProducts);
+function updateSavebar() { const n = $$("#plist input.dirty").length; $("#savebar").classList.toggle("show", n > 0); $("#saveTxt").textContent = n ? `${n} ürünün maliyeti değişti` : ""; }
+$("#discard").onclick = () => renderProducts();
+$("#saveCosts").onclick = async () => {
+  const items = $$("#plist input.dirty").filter((i) => i.value !== "" && !isNaN(+i.value) && +i.value >= 0).map((i) => ({ barcode: i.dataset.bc, name: i.dataset.name, unit_cost: String(+i.value) }));
+  if (!items.length) return;
+  const b = $("#saveCosts"); b.disabled = true; b.textContent = "Kaydediliyor…";
+  try { await authed("app_set_costs", { p_items: items }); await load(); b.textContent = "Kaydet"; }
+  catch (e) { b.textContent = "Tekrar dene"; }
+  b.disabled = false;
+};
+
+// ── Pazaryerleri ──
+function renderMarkets() {
+  const t = totals(report.months || []);
+  const have = new Set(markets.map((m) => m.code));
+  $("#mconnected").innerHTML = markets.map((m) => {
+    const d = MP[m.code] || { name: m.name, ab: m.name.slice(0, 2).toUpperCase(), color: "var(--c5)" };
+    const isTy = m.code === "trendyol";
+    const info = isTy ? (report.last_sync ? "Son veri: " + new Date(report.last_sync.finished_at || report.last_sync.started_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Henüz veri çekilmedi")
+      : m.status === "waiting_module" ? "Bilgiler kasada. Veri çekme modülü eklenince satışlar buraya gelir." : "";
+    const tested = m.last_test_at ? new Date(m.last_test_at).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
+    return `<div class="mcard">
+      <div class="mhead"><span class="mono" style="background:${d.color}">${d.ab}</span><div class="t"><h3>${esc(m.name)}</h3><small>${esc(info)}</small></div><span class="status ${m.status}">${STATUS[m.status] || m.status}</span></div>
+      ${isTy && m.status === "active" ? `<div class="mstats"><div><small>Net satış</small><b>${money(t.net_sales)}</b></div><div><small>Adet</small><b>${nf.format(t.units_sold)}</b></div><div><small>Komisyon</small><b>${money(t.commission)}</b></div></div>` : ""}
+      ${m.status === "error" && m.last_error ? `<div class="result err">${esc(m.last_error)}</div>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-edit="${m.code}">Bilgileri güncelle</button>${isTy ? `<button class="btn ghost" type="button" data-test="${m.code}">Bağlantıyı test et</button>` : ""}</div>
+      ${tested && isTy ? `<span class="small muted">Son test: ${tested} · ${m.last_test_ok ? "başarılı" : "başarısız"}</span>` : ""}
+    </div>`;
+  }).join("");
+  const avail = Object.entries(MP).filter(([k]) => !have.has(k));
+  $("#madd").innerHTML = avail.length ? avail.map(([k, d]) => `<button class="addbtn" type="button" data-add="${k}"><span class="mono" style="background:${d.color};width:34px;height:34px;border-radius:7px;font-size:12px">${d.ab}</span><b>${d.name}</b><small>${d.fields.length} bilgi gerekli</small></button>`).join("") : `<div class="small muted">Desteklenen tüm pazaryerleri eklendi.</div>`;
+  $$("[data-edit]").forEach((b) => b.onclick = () => openSheet(b.dataset.edit));
+  $$("[data-add]").forEach((b) => b.onclick = () => openSheet(b.dataset.add));
+  $$("[data-test]").forEach((b) => b.onclick = () => runTest(b.dataset.test, b));
+}
+
+function openSheet(code) {
+  const d = MP[code]; const m = markets.find((x) => x.code === code); const set = new Set(m?.fields_set || []);
+  $("#sheet").innerHTML = `
+    <div class="mhead"><span class="mono" style="background:${d.color}">${d.ab}</span><div class="t"><h2 id="sheetTitle">${d.name}</h2><small>${m ? "Bilgileri güncelle" : "Yeni pazaryeri bağla"}</small></div></div>
+    <div class="help">${d.help}</div>
+    <form id="mpForm" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
+      ${d.fields.map(([f, l, secret]) => `<label class="f">${l} ${set.has(f) ? `<span class="saved-tag">● kayıtlı — boş bırakırsanız değişmez</span>` : ""}
+        <span class="secret-wrap"><input type="${secret ? "password" : "text"}" name="${f}" id="f-${f}" autocomplete="off" autocapitalize="off" spellcheck="false" ${set.has(f) ? 'placeholder="••••••••"' : "required"}>${secret ? `<button type="button" data-reveal="f-${f}">Göster</button>` : ""}</span></label>`).join("")}
+      <div id="mpResult"></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+        ${m ? `<button class="btn danger" type="button" id="mpDel">Kaldır</button>` : "<span></span>"}
+        <div style="display:flex;gap:8px"><button class="btn" type="button" id="mpClose">Kapat</button><button class="btn primary" type="submit" id="mpSave">${code === "trendyol" ? "Kaydet ve test et" : "Kaydet"}</button></div>
+      </div>
+    </form>`;
+  $("#overlay").classList.add("open"); $("#overlay").setAttribute("aria-hidden", "false");
+  setTimeout(() => $("#sheet input")?.focus(), 50);
+  $("#mpClose").onclick = closeSheet;
+  $$("[data-reveal]").forEach((b) => b.onclick = () => { const i = $("#" + b.dataset.reveal); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "Göster" : "Gizle"; });
+  $("#mpDel")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Bilgiler silinsin mi?"; return; }
+    b.disabled = true;
+    try { await authed("app_mp_delete", { p_code: code }); closeSheet(); await load(); } catch (err) { $("#mpResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
+  });
+  $("#mpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fields = {}; d.fields.forEach(([f]) => { const v = $("#f-" + f).value.replace(/\s+/g, ""); if (v) fields[f] = v; });
+    if (!Object.keys(fields).length) { $("#mpResult").innerHTML = `<div class="result err">Değiştirilecek bir bilgi girmediniz.</div>`; return; }
+    const save = $("#mpSave"); save.disabled = true; save.textContent = "Kaydediliyor…";
+    try {
+      await authed("app_mp_save", { p_code: code, p_name: d.name, p_fields: fields });
+      d.fields.forEach(([f]) => $("#f-" + f).value = "");
+      if (code === "trendyol") await runTest(code, save, true);
+      else { $("#mpResult").innerHTML = `<div class="result ok">Bilgiler şifreli kasaya kaydedildi. Bu pazaryerinin veri çekme modülü eklenince satışlar panele gelmeye başlar.</div>`; save.textContent = "Kaydedildi"; await load(); }
+    } catch (err) { $("#mpResult").innerHTML = `<div class="result err">Kaydedilemedi: ${esc(err.message)}</div>`; save.disabled = false; save.textContent = "Tekrar dene"; }
+  });
+}
+function closeSheet() { $("#overlay").classList.remove("open"); $("#overlay").setAttribute("aria-hidden", "true"); $("#sheet").innerHTML = ""; }
+$("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeSheet(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#overlay").classList.contains("open")) closeSheet(); });
+
+async function runTest(code, btn, inSheet = false) {
+  const out = (h) => { if (inSheet && $("#mpResult")) $("#mpResult").innerHTML = h; };
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "Test ediliyor…";
+  out(`<div class="result run">Trendyol'a bağlanılıyor…</div>`);
+  try {
+    const id = await authed("app_mp_test", { p_code: code });
+    let res = null;
+    for (let i = 0; i < 24; i++) { await sleep(2500); const x = await authed("app_mp_test_result", { p_code: code, p_id: id }); if (x?.done) { res = x; break; } }
+    if (!res) out(`<div class="result err">Trendyol yanıt vermedi; biraz sonra tekrar deneyin.</div>`);
+    else if (res.ok) out(`<div class="result ok">Bağlantı başarılı. İlk kurulumdaysanız son 12 ayın verisi arka planda yükleniyor (yaklaşık 15 dakika).</div>`);
+    else out(`<div class="result err">${esc(res.error || "Bağlantı başarısız")}</div>`);
+    await load();
+  } catch (e) { out(`<div class="result err">${esc(e.message)}</div>`); }
+  btn.disabled = false; btn.textContent = inSheet ? "Kaydet ve test et" : old;
+}
+
+// ── şifre değiştir ──
+$("#pwBtn").onclick = () => {
+  $("#sheet").innerHTML = `
+    <div class="mhead"><span class="mono" style="background:var(--accent)">🔒</span><div class="t"><h2 id="sheetTitle">Şifreyi değiştir</h2><small>Diğer tüm cihazlarda oturum kapanır.</small></div></div>
+    <form id="pwForm" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Mevcut şifre<input type="password" id="pwOld" autocomplete="current-password" required></label>
+      <label class="f">Yeni şifre (en az 8 karakter)<input type="password" id="pwNew" autocomplete="new-password" minlength="8" required></label>
+      <label class="f">Yeni şifre tekrar<input type="password" id="pwNew2" autocomplete="new-password" minlength="8" required></label>
+      <div id="mpResult"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="mpClose">Kapat</button><button class="btn primary" type="submit" id="pwSave">Değiştir</button></div>
+    </form>`;
+  $("#overlay").classList.add("open"); togglePane(false);
+  $("#mpClose").onclick = closeSheet;
+  $("#pwForm").onsubmit = async (e) => {
+    e.preventDefault();
+    if ($("#pwNew").value !== $("#pwNew2").value) { $("#mpResult").innerHTML = `<div class="result err">Yeni şifreler aynı değil.</div>`; return; }
+    $("#pwSave").disabled = true;
+    try { const r = await authed("app_change_password", { p_old: $("#pwOld").value, p_new: $("#pwNew").value }); token = r.token; store.set("mp_token", token); $("#mpResult").innerHTML = `<div class="result ok">Şifre değişti.</div>`; setTimeout(closeSheet, 1200); }
+    catch (err) { $("#mpResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; $("#pwSave").disabled = false; }
+  };
+};
+
+// ── şimdi güncelle ──
+$("#syncBtn").onclick = async () => {
+  const b = $("#syncBtn"); if (b.classList.contains("spin")) return;
+  b.classList.add("spin"); setSync("run", "Güncelleniyor");
+  try {
+    await authed("app_sync_now"); await sleep(6000);
+    for (let i = 0; i < 40 && await authed("app_sync_running"); i++) await sleep(5000);
+    await load();
+  } catch (e) { if (e.message !== "oturum") setSync("err", "Başlatılamadı"); }
+  b.classList.remove("spin");
+};
+
+// ── başlangıç ──
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+renderPeriods();
+if (token) { $("#app").hidden = false; route(); load(); } else showGate();
+</script>
+</body>
+</html>

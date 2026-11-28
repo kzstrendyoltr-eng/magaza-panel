@@ -1,0 +1,17 @@
+# Haftada iki kez veritabanına küçük bir istek atar; ücretsiz Supabase projesi uzun süre
+# kullanılmasa da duraklatılmaz. Gizli bilgi yok: anahtar herkese açık ve yalnızca
+# "kurulu mu" bilgisini döndüren app_status fonksiyonunu çağırabiliyor.
+name: keepalive
+on:
+  schedule:
+    - cron: '23 6 * * 1,4'   # pazartesi ve perşembe 09:23 (TR)
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase'e istek at
+        run: |
+          curl -fsS -X POST "https://hetxphlnfeetxglbscyq.supabase.co/rest/v1/rpc/app_status" \
+            -H "apikey: sb_publishable_T5Jcwt8W1SjUbmJ0WyrJ1Q_IA-AzJMf" -H "content-type: application/json" -d '{}' > /dev/null
+          echo "tamam"
