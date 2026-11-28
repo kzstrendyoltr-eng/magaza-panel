@@ -279,14 +279,14 @@ details[open] summary .chev{transform:rotate(180deg)}
     <span class="appicon" aria-hidden="true">₺</span>
     <div><h2 id="gateTitle">Mağaza Paneli</h2><div class="small muted" id="gateSub">Devam etmek için şifrenizi girin.</div></div>
     <form id="loginForm" autocomplete="on">
-      <label class="f">Kullanıcı adı<input type="text" id="loginUser" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="f">Kullanıcı<select id="loginUser" autocomplete="username"></select></label>
       <label class="f">Şifre<input type="password" id="loginPass" autocomplete="current-password" required></label>
       <div class="err" id="loginErr" role="alert"></div>
       <button class="btn primary" type="submit" id="loginBtn">Giriş yap</button>
       <button class="btn ghost" type="button" id="toInvite" style="justify-content:center;color:var(--accent)">Davet kodum var</button>
     </form>
     <form id="inviteForm" autocomplete="off" hidden>
-      <label class="f">Kullanıcı adı<input type="text" id="invUser" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="f">Kullanıcı<select id="invUser" required></select></label>
       <label class="f">Davet kodu<input type="text" id="invCode" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required></label>
       <label class="f">Yeni şifre (en az 8 karakter)<input type="password" id="invPass" autocomplete="new-password" minlength="8" required></label>
       <label class="f">Yeni şifre tekrar<input type="password" id="invPass2" autocomplete="new-password" minlength="8" required></label>
@@ -415,11 +415,17 @@ async function showGate(msg) {
   token = null; store.set("mp_token", null);
   $("#app").hidden = true; $("#gate").hidden = false; $("#savebar").classList.remove("show");
   let st = null; try { st = await rpc("app_status"); } catch (e) { $("#loginErr").textContent = e.message; }
+  let names = []; try { names = await rpc("app_login_names"); } catch {}
+  const opts = names.map((x) => `<option value="${esc(x.u)}">${esc(x.n)}</option>`).join("");
+  $("#loginUser").innerHTML = opts; $("#invUser").innerHTML = opts;
+  $("#loginUser").closest("label").hidden = !names.length;
+  const last = store.get("mp_last_user"); if (last && names.some((x) => x.u === last)) $("#loginUser").value = last;
   const setup = st && !st.password_set;
   $("#loginForm").hidden = setup; $("#setupForm").hidden = !setup; $("#inviteForm").hidden = true;
   $("#gateTitle").textContent = setup ? "İlk kurulum" : "Mağaza Paneli";
   $("#gateSub").textContent = setup ? "Size verilen kurulum kodunu girip panelin şifresini belirleyin. Kod tek kullanımlıktır." : (msg || "Devam etmek için şifrenizi girin.");
   setTimeout(() => (setup ? $("#setupCode") : $("#loginPass")).focus(), 50);
+  $("#toInvite").hidden = !names.length;
 }
 async function enter(tok) {
   token = tok; store.set("mp_token", tok);
@@ -433,7 +439,8 @@ async function enter(tok) {
 const canKeys = () => me.role === "owner" || me.role === "admin";
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault(); const b = $("#loginBtn"); b.disabled = true; $("#loginErr").textContent = "";
-  try { const r = await rpc("app_login", { p_user: $("#loginUser").value, p_pass: $("#loginPass").value, p_agent: navigator.userAgent.slice(0, 120) }); $("#loginPass").value = ""; enter(r.token); }
+  store.set("mp_last_user", $("#loginUser").value || null);
+  try { const r = await rpc("app_login", { p_user: $("#loginUser").value || "", p_pass: $("#loginPass").value, p_agent: navigator.userAgent.slice(0, 120) }); $("#loginPass").value = ""; enter(r.token); }
   catch (err) { $("#loginErr").textContent = err.message; }
   b.disabled = false;
 });
@@ -445,7 +452,7 @@ $("#setupForm").addEventListener("submit", async (e) => {
   catch (err) { $("#setupErr").textContent = err.message; }
   b.disabled = false;
 });
-$("#toInvite").onclick = () => { $("#loginForm").hidden = true; $("#inviteForm").hidden = false; $("#gateTitle").textContent = "Davet ile giriş"; $("#gateSub").textContent = "Size verilen kullanıcı adı ve davet koduyla kendi şifrenizi belirleyin."; $("#invUser").value = $("#loginUser").value; setTimeout(() => $("#invUser").focus(), 30); };
+$("#toInvite").onclick = () => { $("#loginForm").hidden = true; $("#inviteForm").hidden = false; $("#gateTitle").textContent = "Davet ile giriş"; $("#gateSub").textContent = "Size verilen kullanıcı adı ve davet koduyla kendi şifrenizi belirleyin."; $("#invUser").value = $("#loginUser").value || $("#invUser").value; setTimeout(() => $("#invUser").focus(), 30); };
 $("#toLogin").onclick = () => showGate();
 $("#inviteForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("#invErr").textContent = "";
