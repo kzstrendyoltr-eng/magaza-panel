@@ -1,0 +1,1 @@
+# magaza-panel
