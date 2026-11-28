@@ -350,6 +350,7 @@ details[open] summary .chev{transform:rotate(180deg)}
       <form class="form-grid" id="userForm" style="grid-template-columns:1fr 1fr">
         <label class="f">Ad soyad<input type="text" id="uDisplay" maxlength="60" required></label>
         <label class="f">Kullanıcı adı<input type="text" id="uName" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="ör. ahmet" required></label>
+        <label class="f" style="grid-column:1/-1">Yetki<select id="uRole"><option value="user">Kullanıcı — özet ve ürünler, maliyet girişi</option><option value="admin">Yönetici — ayrıca pazaryeri bilgileri ve kullanıcılar</option></select></label>
         <div id="uResult" style="grid-column:1/-1"></div>
         <div style="grid-column:1/-1"><button class="btn primary" type="submit">Davet kodu oluştur</button></div>
       </form>
@@ -394,7 +395,7 @@ let me = { role: "user", name: null };
 let report = null, products = [], markets = [], period = store.get("mp_period") || "this", tab = "ozet";
 
 // ── sunucu ──
-const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", DAVET_HATALI: "Kullanıcı adı veya davet kodu hatalı (ya da kodun süresi dolmuş).", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
+const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", DAVET_HATALI: "Kullanıcı adı veya davet kodu hatalı (ya da kodun süresi dolmuş).", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", KENDINE_YAPAMAZ: "Bu işlemi kendi hesabınıza uygulayamazsınız.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
 async function rpc(fn, args = {}) {
   let r;
   try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: JSON.stringify(args) }); }
@@ -430,7 +431,7 @@ async function showGate(msg) {
 async function enter(tok) {
   token = tok; store.set("mp_token", tok);
   try { me = await authed("app_me"); } catch (e) { if (e.message === "oturum") return; }
-  const owner = me.role === "owner";
+  const owner = me.role === "owner" || me.role === "admin";
   $("#navUsers").hidden = !owner;
   $("#meName").hidden = !me.name; $("#meName").textContent = me.name || "";
   $("#gate").hidden = true; $("#app").hidden = false; route(); load();
@@ -468,7 +469,7 @@ $("#outBtn").onclick = async () => { try { await rpc("app_logout", { p_token: to
 const TITLES = { ozet: "Özet", urunler: "Ürünler", pazaryerleri: "Pazaryerleri", kullanicilar: "Kullanıcılar" };
 function route() {
   const h = location.hash.replace("#", "");
-  tab = TITLES[h] && !(h === "kullanicilar" && me.role !== "owner") ? h : "ozet";
+  tab = TITLES[h] && !(h === "kullanicilar" && !canKeys()) ? h : "ozet";
   $$(".nav a").forEach((a) => a.setAttribute("aria-current", a.dataset.tab === tab ? "page" : "false"));
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
   $("#pageTitle").textContent = TITLES[tab]; document.title = TITLES[tab] + " · Mağaza Paneli";
@@ -729,7 +730,7 @@ async function runTest(code, btn, inSheet = false) {
   btn.disabled = false; btn.textContent = inSheet ? "Kaydet ve test et" : old;
 }
 
-// ── Kullanıcılar (yalnızca sahip) ──
+// ── Kullanıcılar (sahip ve yöneticiler) ──
 async function loadUsers() {
   try { renderUsers(await authed("app_users")); } catch (e) { $("#userList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
@@ -739,8 +740,8 @@ function renderUsers(list) {
     const st = !u.active ? ["needs_keys", "Pasif"] : u.password_set ? ["active", "Aktif"] : u.invite_pending ? ["waiting_module", "Davet bekliyor"] : ["error", "Davet süresi doldu"];
     const seen = u.last_seen ? "Son giriş " + new Date(u.last_seen).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Henüz giriş yapmadı";
     return `<div class="exp-row" style="flex-wrap:wrap">
-      <span style="min-width:0"><b style="font-size:14px;font-weight:600">${esc(u.display_name)}</b> <span class="status ${st[0]}" style="margin-left:6px">${st[1]}</span><br><span class="small muted">Kullanıcı adı: ${esc(u.username)} · ${seen}</span></span>
-      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-uinv="${u.id}">Yeni davet kodu</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>
+      <span style="min-width:0"><b style="font-size:14px;font-weight:600">${esc(u.display_name)}</b> <span class="status ${st[0]}" style="margin-left:6px">${st[1]}</span>${u.is_me ? ` <span class="small muted">(siz)</span>` : ""}<br><span class="small muted">Kullanıcı adı: ${esc(u.username)} · ${u.role === "admin" ? "Yönetici" : "Kullanıcı"} · ${seen}</span></span>
+      ${u.is_me ? "" : `<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-urole="${u.id}" data-to="${u.role === "admin" ? "user" : "admin"}">${u.role === "admin" ? "Kullanıcı yap" : "Yönetici yap"}</button><button class="btn" type="button" data-uinv="${u.id}">Yeni davet kodu</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>`}
       <div data-uout="${u.id}" style="flex-basis:100%"></div>
     </div>`; }).join("");
   $$("[data-uinv]").forEach((b) => b.onclick = async () => {
@@ -749,6 +750,7 @@ function renderUsers(list) {
     catch (e) { $(`[data-uout="${b.dataset.uinv}"]`).innerHTML = `<div class="result err">${esc(e.message)}</div>`; }
     b.disabled = false;
   });
+  $$("[data-urole]").forEach((b) => b.onclick = async () => { b.disabled = true; try { await authed("app_user_set", { p_id: Number(b.dataset.urole), p_role: b.dataset.to }); loadUsers(); } catch { b.disabled = false; } });
   $$("[data-uact]").forEach((b) => b.onclick = async () => { b.disabled = true; try { await authed("app_user_set", { p_id: Number(b.dataset.uact), p_active: b.dataset.to === "true" }); loadUsers(); } catch { b.disabled = false; } });
   $$("[data-udel]").forEach((b) => b.onclick = async () => {
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Emin misiniz?"; return; }
@@ -759,7 +761,7 @@ const codeBox = (code, pre = "") => `<div class="result ok" style="margin-top:8p
 $("#userForm").addEventListener("submit", async (e) => {
   e.preventDefault(); const b = e.target.querySelector("button[type=submit]"); b.disabled = true; $("#uResult").innerHTML = "";
   try {
-    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value, p_role: "user" });
+    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value, p_role: $("#uRole").value });
     $("#uResult").innerHTML = codeBox(r.invite_code, `<b>${esc($("#uDisplay").value)}</b> eklendi. Kullanıcı adı: <b>${esc(r.username)}</b>. `);
     $("#uDisplay").value = ""; $("#uName").value = ""; loadUsers();
   } catch (err) { $("#uResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
