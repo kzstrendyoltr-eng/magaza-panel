@@ -271,6 +271,34 @@ details[open] summary .chev{transform:rotate(180deg)}
 .pane-foot .link{background:none;border:none;color:var(--muted);padding:6px 0;text-align:left;font-size:12px;display:flex;align-items:center;gap:8px}
 .pane-foot .link:hover{color:var(--ink)}
 [hidden]{display:none!important}
+.cmdbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.grid th{position:sticky;top:0;text-align:left;font-weight:400;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--stroke-strong);background:var(--layer-solid);white-space:nowrap}
+.grid td{padding:10px;border-bottom:1px solid var(--stroke);text-align:left;white-space:nowrap}
+.grid td.r,.grid th.r{text-align:right}
+.grid tbody tr{cursor:pointer}
+.grid tbody tr:hover td{background:var(--subtle)}
+.grid td.nm{white-space:normal;min-width:220px;max-width:420px}
+.grid td.nm small{display:block;color:var(--muted);font-size:11.5px}
+.qty{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:4px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--subtle2)}
+.qty.ok{background:var(--good-soft);color:var(--good)} .qty.low{background:var(--warn-soft);color:var(--warn)} .qty.out{background:var(--bad-soft);color:var(--bad)} .qty.none{background:transparent;color:var(--faint);font-weight:400}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filters input{max-width:320px}
+.fchip{border:1px solid var(--stroke);background:var(--layer-solid);border-radius:99px;padding:4px 12px;font-size:12.5px;color:var(--muted)}
+.fchip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.line{display:grid;grid-template-columns:1fr 84px 104px 32px;gap:8px;align-items:end}
+.line .tot{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:-4px}
+@media (max-width:560px){.line{grid-template-columns:1fr 1fr 32px}.line .pick{grid-column:1/-1}}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini th,.mini td{padding:6px 8px;border-bottom:1px solid var(--stroke);text-align:left}
+.mini td.r,.mini th.r{text-align:right}
+.statrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.statrow div{background:var(--subtle);border-radius:4px;padding:8px;text-align:center}
+.statrow small{display:block;color:var(--muted);font-size:11px}
+.statrow b{font:600 15px var(--display)}
+@media (max-width:560px){.statrow{grid-template-columns:repeat(3,1fr)}}
+.sheet.wide{max-width:680px}
 </style>
 </head>
 <body>
@@ -310,12 +338,14 @@ details[open] summary .chev{transform:rotate(180deg)}
   <nav class="nav" aria-label="Bölümler">
     <a href="#ozet" data-tab="ozet"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 13.5v-4M6.2 13.5v-7M9.8 13.5v-5M13.5 13.5v-10"/></svg>Özet</a>
     <a href="#urunler" data-tab="urunler"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 1.8 13.8 5v6L8 14.2 2.2 11V5L8 1.8Z"/><path d="M2.4 5.1 8 8.2l5.6-3.1M8 8.2v6"/></svg>Ürünler<span class="badge" id="costBadge" hidden></span></a>
-    <a href="#kullanicilar" data-tab="kullanicilar" id="navUsers" hidden><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6"/><path d="M10.5 3.3a2.3 2.3 0 0 1 0 4.4M12 9.9c1.3.4 2.1 1.6 2.3 3.6"/></svg>Kullanıcılar</a>
+    <a href="#stok" data-tab="stok"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 5.5 8 2.5l6 3v5l-6 3-6-3v-5Z"/><path d="M2 5.5l6 3 6-3M8 8.5v5"/><path d="M5 4l6 3"/></svg>Stok<span class="badge" id="stockBadge" hidden></span></a>
     <a href="#pazaryerleri" data-tab="pazaryerleri"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.5 6.2h11l-.8-3.2H3.3l-.8 3.2Z"/><path d="M3.2 6.2v7h9.6v-7M6.5 13.2V9.5h3v3.7"/></svg>Pazaryerleri</a>
   </nav>
   <div class="pane-foot">
+    <nav class="nav" aria-label="Yönetim" style="margin:0 -6px 6px">
+      <a href="#kullanicilar" data-tab="kullanicilar" id="navUsers" hidden><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6"/><path d="M10.5 3.3a2.3 2.3 0 0 1 0 4.4M12 9.9c1.3.4 2.1 1.6 2.3 3.6"/></svg>Kullanıcılar</a>
+    </nav>
     <span id="meName" style="color:var(--ink);font-size:13px" hidden></span>
-    <span>Tutarlar KDV dahil · saatlik güncellenir</span>
     <button class="link" type="button" id="pwBtn"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Şifreyi değiştir</button>
     <button class="link" type="button" id="outBtn"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6"/></svg>Çıkış yap</button>
   </div>
@@ -343,6 +373,21 @@ details[open] summary .chev{transform:rotate(180deg)}
       <div class="plist" id="plist"><div class="empty">Yükleniyor…</div></div>
     </div>
   </section>
+  <section class="view" id="v-stok">
+    <div class="kpis" id="stKpis"></div>
+    <div class="cmdbar">
+      <div class="seg" id="stTabs" role="tablist" aria-label="Stok bölümleri">
+        <button type="button" data-st="liste" aria-pressed="true">Stok listesi</button>
+        <button type="button" data-st="alislar" aria-pressed="false">Alışlar</button>
+        <button type="button" data-st="tedarikciler" aria-pressed="false">Tedarikçiler</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" id="stNewSup"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 3v10M3 8h10"/></svg>Tedarikçi</button>
+        <button class="btn primary" type="button" id="stNewPur"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 3v10M3 8h10"/></svg>Stok girişi</button>
+      </div>
+    </div>
+    <div class="card" id="stBody"><div class="empty">Yükleniyor…</div></div>
+  </section>
   <section class="view" id="v-kullanicilar">
     <div class="card">
       <div class="card-h"><h2>Kullanıcı ekle</h2></div>
@@ -350,7 +395,6 @@ details[open] summary .chev{transform:rotate(180deg)}
       <form class="form-grid" id="userForm" style="grid-template-columns:1fr 1fr">
         <label class="f">Ad soyad<input type="text" id="uDisplay" maxlength="60" required></label>
         <label class="f">Kullanıcı adı<input type="text" id="uName" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="ör. ahmet" required></label>
-        <label class="f" style="grid-column:1/-1">Yetki<select id="uRole"><option value="user">Kullanıcı — özet ve ürünler, maliyet girişi</option><option value="admin">Yönetici — ayrıca pazaryeri bilgileri ve kullanıcılar</option></select></label>
         <div id="uResult" style="grid-column:1/-1"></div>
         <div style="grid-column:1/-1"><button class="btn primary" type="submit">Davet kodu oluştur</button></div>
       </form>
@@ -395,7 +439,7 @@ let me = { role: "user", name: null };
 let report = null, products = [], markets = [], period = store.get("mp_period") || "this", tab = "ozet";
 
 // ── sunucu ──
-const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", DAVET_HATALI: "Kullanıcı adı veya davet kodu hatalı (ya da kodun süresi dolmuş).", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", KENDINE_YAPAMAZ: "Bu işlemi kendi hesabınıza uygulayamazsınız.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
+const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", DAVET_HATALI: "Kullanıcı adı veya davet kodu hatalı (ya da kodun süresi dolmuş).", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", KENDINE_YAPAMAZ: "Bu işlemi kendi hesabınıza uygulayamazsınız.", TEDARIKCI_SEC: "Tedarikçi seçin.", SATIR_HATALI: "Her satırda ürün, adet ve birim maliyet dolu olmalı.", TEDARIKCI_KULLANIMDA: "Bu tedarikçinin alış kayıtları var; önce alışları silin.", ADET_HATALI: "Geçerli bir adet girin.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
 async function rpc(fn, args = {}) {
   let r;
   try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: JSON.stringify(args) }); }
@@ -466,7 +510,7 @@ $("#inviteForm").addEventListener("submit", async (e) => {
 $("#outBtn").onclick = async () => { try { await rpc("app_logout", { p_token: token }); } catch {} showGate("Çıkış yaptınız."); };
 
 // ── yönlendirme ──
-const TITLES = { ozet: "Özet", urunler: "Ürünler", pazaryerleri: "Pazaryerleri", kullanicilar: "Kullanıcılar" };
+const TITLES = { ozet: "Özet", urunler: "Ürünler", stok: "Stok", pazaryerleri: "Pazaryerleri", kullanicilar: "Kullanıcılar" };
 function route() {
   const h = location.hash.replace("#", "");
   tab = TITLES[h] && !(h === "kullanicilar" && !canKeys()) ? h : "ozet";
@@ -518,6 +562,7 @@ async function load() {
     const d = await authed("app_dashboard", { p_from: iso(a), p_to: iso(b) });
     report = d.report || {}; products = d.products || []; markets = d.markets || [];
     renderAll();
+    loadStock();
   } catch (e) { if (e.message !== "oturum") showErr(e); }
 }
 function showErr(e) {
@@ -629,8 +674,8 @@ function renderProducts() {
   $("#plist").innerHTML = rows.map((p) => { const s = sold.get(p.barcode); const net = s ? s.sold - s.returned : 0;
     return `<div class="prow">
       <div style="min-width:0"><div class="pname">${esc(p.name)}</div><div class="small muted">${esc(p.barcode)}</div></div>
-      <div class="cost"><input type="number" step="0.01" min="0" inputmode="decimal" class="${p.unit_cost == null ? "empty" : ""}" data-bc="${esc(p.barcode)}" data-name="${esc(p.name)}" data-orig="${p.unit_cost ?? ""}" value="${p.unit_cost ?? ""}" placeholder="Maliyet" aria-label="${esc(p.name)} birim maliyet"><span>₺</span></div>
-      <div class="pmeta"><span>Bu dönem <b>${s ? nf.format(net) : 0} adet</b></span><span>Ciro <b>${s ? money(s.revenue) : "–"}</b></span><span>Komisyon <b>${s ? money(s.commission) : "–"}</b></span>${s ? `<span>Kâr <b class="${p.unit_cost == null ? "" : s.profit < 0 ? "neg" : "pos"}">${p.unit_cost == null ? "maliyet bekliyor" : money(s.profit)}</b></span>` : ""}</div>
+      <div class="cost" ${p.from_stock ? 'title="Maliyet stok alışlarından otomatik hesaplanıyor"' : ""}><input type="number" step="0.01" min="0" inputmode="decimal" ${p.from_stock ? "disabled" : ""} class="${p.unit_cost == null ? "empty" : ""}" data-bc="${esc(p.barcode)}" data-name="${esc(p.name)}" data-orig="${p.unit_cost ?? ""}" value="${p.unit_cost ?? ""}" placeholder="Maliyet" aria-label="${esc(p.name)} birim maliyet"><span>₺</span></div>
+      <div class="pmeta">${p.from_stock ? `<span style="color:var(--accent)">Maliyet stoktan (ort.)</span>` : ""}<span>Bu dönem <b>${s ? nf.format(net) : 0} adet</b></span><span>Ciro <b>${s ? money(s.revenue) : "–"}</b></span><span>Komisyon <b>${s ? money(s.commission) : "–"}</b></span>${s ? `<span>Kâr <b class="${p.unit_cost == null ? "" : s.profit < 0 ? "neg" : "pos"}">${p.unit_cost == null ? "maliyet bekliyor" : money(s.profit)}</b></span>` : ""}</div>
     </div>`; }).join("") || `<div class="empty">Aramayla eşleşen ürün yok.</div>`;
   $$("#plist input").forEach((i) => i.addEventListener("input", () => { i.classList.toggle("dirty", i.value !== i.dataset.orig); updateSavebar(); }));
   updateSavebar();
@@ -710,7 +755,7 @@ function openSheet(code) {
     } catch (err) { $("#mpResult").innerHTML = `<div class="result err">Kaydedilemedi: ${esc(err.message)}</div>`; save.disabled = false; save.textContent = "Tekrar dene"; }
   });
 }
-function closeSheet() { $("#overlay").classList.remove("open"); $("#overlay").setAttribute("aria-hidden", "true"); $("#sheet").innerHTML = ""; }
+function closeSheet() { $("#sheet").className = "sheet"; $("#overlay").classList.remove("open"); $("#overlay").setAttribute("aria-hidden", "true"); $("#sheet").innerHTML = ""; }
 $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeSheet(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#overlay").classList.contains("open")) closeSheet(); });
 
@@ -730,6 +775,192 @@ async function runTest(code, btn, inSheet = false) {
   btn.disabled = false; btn.textContent = inSheet ? "Kaydet ve test et" : old;
 }
 
+// ── Stok ──
+let stock = { items: [], suppliers: [], purchases: [], history: {} }, stTab = "liste", stFilter = "all", stQuery = "";
+const fq = (v) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 }).format(Number(v) || 0);
+const dTR = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" }) : "–";
+async function loadStock() {
+  try { stock = await authed("app_stock"); renderStock(); } catch (e) { if (e.message !== "oturum") $("#stBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function qtyClass(it) {
+  if (!it.start_date) return "none";
+  const s = Number(it.stock), c = it.critical == null ? null : Number(it.critical);
+  if (s <= 0) return "out"; if (c != null && s <= c) return "low"; return "ok";
+}
+function renderStock() {
+  const tracked = stock.items.filter((i) => i.start_date);
+  const units = tracked.reduce((a, i) => a + Math.max(0, Number(i.stock)), 0);
+  const value = tracked.reduce((a, i) => a + Math.max(0, Number(i.stock)) * (Number(i.avg_cost) || 0), 0);
+  const crit = tracked.filter((i) => ["out", "low"].includes(qtyClass(i))).length;
+  $("#stockBadge").hidden = !crit; $("#stockBadge").textContent = crit;
+  $("#stKpis").innerHTML = `
+    <div class="kpi"><span class="k">Stoktaki ürün</span><span class="v">${nf.format(units)} adet</span><span class="s">${tracked.length} üründe takip</span></div>
+    <div class="kpi"><span class="k">Stok değeri</span><span class="v">${money(value)}</span><span class="s">ortalama alış maliyetiyle</span></div>
+    <div class="kpi"><span class="k">Kritik / tükenen</span><span class="v ${crit ? "neg" : ""}">${crit}</span><span class="s">ürün</span></div>
+    <div class="kpi"><span class="k">Tedarikçi</span><span class="v">${stock.suppliers.length}</span><span class="s">${stock.purchases.length} alış kaydı</span></div>`;
+  $$("#stTabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.st === stTab));
+  ({ liste: renderStockList, alislar: renderPurchases, tedarikciler: renderSuppliers })[stTab]();
+}
+$("#stTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-st]"); if (!b) return; stTab = b.dataset.st; renderStock(); });
+function renderStockList() {
+  const q = stQuery.toLocaleLowerCase("tr");
+  let rows = stock.items.filter((i) => !q || (i.name || "").toLocaleLowerCase("tr").includes(q) || i.barcode.toLowerCase().includes(q));
+  if (stFilter === "crit") rows = rows.filter((i) => ["out", "low"].includes(qtyClass(i)));
+  if (stFilter === "none") rows = rows.filter((i) => !i.start_date);
+  const untracked = stock.items.filter((i) => !i.start_date).length;
+  $("#stBody").innerHTML = `
+    <div class="filters">
+      <input type="search" id="stSearch" placeholder="Ürün adı veya barkod ara" value="${esc(stQuery)}" aria-label="Stokta ara">
+      <button class="fchip" type="button" data-f="all" aria-pressed="${stFilter === "all"}">Tümü</button>
+      <button class="fchip" type="button" data-f="crit" aria-pressed="${stFilter === "crit"}">Kritik</button>
+      <button class="fchip" type="button" data-f="none" aria-pressed="${stFilter === "none"}">Takipte değil (${untracked})</button>
+    </div>
+    ${untracked && stFilter !== "none" && !stock.purchases.length ? `<div class="note info"><span>Stok takibi, bir ürün için ilk <b>stok girişi</b> ya da <b>sayım</b> yaptığınız günden başlar; o günden sonraki pazaryeri satışları stoktan otomatik düşer.</span></div>` : ""}
+    <div class="scroll"><table class="grid">
+      <thead><tr><th>Ürün</th><th class="r">Stok</th><th class="r">Ort. maliyet</th><th class="r">Stok değeri</th><th>Son tedarikçi</th><th class="r">Satılan</th></tr></thead>
+      <tbody>${rows.map((i) => `<tr data-bc="${esc(i.barcode)}">
+        <td class="nm">${esc(i.name)}<small>${esc(i.barcode)}</small></td>
+        <td class="r"><span class="qty ${qtyClass(i)}">${i.start_date ? fq(i.stock) : "–"}</span></td>
+        <td class="r">${i.avg_cost != null ? nf2.format(i.avg_cost) + " ₺" : "–"}</td>
+        <td class="r">${i.start_date && i.avg_cost != null ? money(Math.max(0, i.stock) * i.avg_cost) : "–"}</td>
+        <td>${esc(i.last_supplier || "–")}</td>
+        <td class="r">${i.start_date ? fq(i.out_qty) : "–"}</td></tr>`).join("") || `<tr><td colspan="6"><div class="empty">Eşleşen ürün yok.</div></td></tr>`}</tbody>
+    </table></div>`;
+  const si = $("#stSearch"); si.oninput = () => { stQuery = si.value; const p = si.selectionStart; renderStockList(); const n = $("#stSearch"); n.focus(); n.setSelectionRange(p, p); };
+  $$("[data-f]").forEach((b) => b.onclick = () => { stFilter = b.dataset.f; renderStockList(); });
+  $$("#stBody tbody tr[data-bc]").forEach((tr) => tr.onclick = () => openProduct(tr.dataset.bc));
+}
+function renderPurchases() {
+  const nameOf = (bc) => (stock.items.find((i) => i.barcode === bc) || {}).name || bc;
+  $("#stBody").innerHTML = stock.purchases.length ? `<div class="scroll"><table class="grid">
+    <thead><tr><th>Tarih</th><th>Tedarikçi</th><th>Belge no</th><th>Ürünler</th><th class="r">Adet</th><th class="r">Tutar</th><th></th></tr></thead>
+    <tbody>${stock.purchases.map((p) => `<tr style="cursor:default">
+      <td>${dTR(p.date)}</td><td>${esc(p.supplier || "–")}</td><td>${esc(p.doc_no || "–")}</td>
+      <td class="nm">${(p.lines || []).map((l) => `${esc(nameOf(l.barcode)).slice(0, 48)} <span class="muted">× ${fq(l.qty)} · ${nf2.format(l.unit_cost)} ₺</span>`).join("<br>")}${p.by ? `<small>Giren: ${esc(p.by)}</small>` : ""}</td>
+      <td class="r">${fq((p.lines || []).reduce((a, l) => a + Number(l.qty), 0))}</td><td class="r"><b>${money(p.total)}</b></td>
+      <td class="r"><button class="x" type="button" data-pdel="${p.id}">Sil</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Henüz alış yok. Tedarikçiden mal aldığınızda <b>Stok girişi</b> ile kaydedin; maliyet ve stok otomatik güncellenir.</div>`;
+  $$("[data-pdel]").forEach((b) => b.onclick = async () => {
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Emin misiniz?"; return; }
+    b.disabled = true; try { await authed("app_purchase_delete", { p_id: Number(b.dataset.pdel) }); await load(); } catch (e) { b.textContent = "Hata"; }
+  });
+}
+function renderSuppliers() {
+  $("#stBody").innerHTML = stock.suppliers.length ? `<div class="scroll"><table class="grid">
+    <thead><tr><th>Tedarikçi</th><th>Telefon</th><th class="r">Alış</th><th class="r">Toplam alış</th><th>Son alış</th><th></th></tr></thead>
+    <tbody>${stock.suppliers.map((s) => `<tr data-sid="${s.id}">
+      <td class="nm">${esc(s.name)}${s.note ? `<small>${esc(s.note)}</small>` : ""}</td><td>${esc(s.phone || "–")}</td>
+      <td class="r">${s.purchases}</td><td class="r">${money(s.total)}</td><td>${dTR(s.last)}</td>
+      <td class="r"><button class="btn" type="button" data-sed="${s.id}">Düzenle</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="empty">Henüz tedarikçi yok. Sağ üstteki <b>Tedarikçi</b> ile ekleyin.</div>`;
+  $$("[data-sed]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); openSupplier(stock.suppliers.find((s) => s.id == b.dataset.sed)); });
+}
+function openDialog(html, wide = false) {
+  $("#sheet").className = "sheet" + (wide ? " wide" : ""); $("#sheet").innerHTML = html;
+  $("#overlay").classList.add("open"); $("#overlay").setAttribute("aria-hidden", "false");
+  setTimeout(() => $("#sheet input:not([disabled]), #sheet select")?.focus(), 50);
+  $$("#sheet [data-close]").forEach((b) => b.onclick = closeSheet);
+}
+const dlgFoot = (save, extra = "") => `<div style="display:flex;gap:8px;justify-content:space-between;margin:6px -24px 0;padding:20px 24px;background:var(--subtle);border-top:1px solid var(--stroke)">${extra || "<span></span>"}<div style="display:flex;gap:8px"><button class="btn" type="button" data-close>Kapat</button>${save}</div></div>`;
+
+function openSupplier(sup) {
+  openDialog(`<div class="mhead"><span class="mono" style="background:var(--c3)">TD</span><div class="t"><h2 id="sheetTitle">${sup ? "Tedarikçiyi düzenle" : "Yeni tedarikçi"}</h2></div></div>
+    <form id="supForm" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Tedarikçi adı<input type="text" id="supName" maxlength="80" required value="${esc(sup?.name || "")}"></label>
+      <label class="f">Telefon<input type="text" id="supPhone" maxlength="40" inputmode="tel" value="${esc(sup?.phone || "")}"></label>
+      <label class="f">Not<input type="text" id="supNote" maxlength="300" value="${esc(sup?.note || "")}"></label>
+      <div id="supRes"></div>
+      ${dlgFoot(`<button class="btn primary" type="submit">Kaydet</button>`, sup ? `<button class="btn danger" type="button" id="supDel">Sil</button>` : "")}
+    </form>`);
+  $("#supForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try { await authed("app_supplier_save", { p_id: sup?.id ?? null, p_name: $("#supName").value, p_phone: $("#supPhone").value, p_note: $("#supNote").value }); closeSheet(); stTab = "tedarikciler"; loadStock(); }
+    catch (err) { $("#supRes").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
+  };
+  $("#supDel")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget; if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Emin misiniz?"; return; }
+    try { await authed("app_supplier_delete", { p_id: sup.id }); closeSheet(); loadStock(); } catch (err) { $("#supRes").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
+  });
+}
+$("#stNewSup").onclick = () => openSupplier(null);
+
+function productOptions() {
+  return stock.items.map((i) => `<option value="${esc(i.barcode)}">${esc(i.name)}</option>`).join("");
+}
+function lastCost(bc) { const h = stock.history[bc]; return h && h.length ? h[0].unit_cost : ""; }
+function openPurchase() {
+  if (!stock.suppliers.length) { openSupplier(null); return; }
+  const today = iso(new Date());
+  openDialog(`<div class="mhead"><span class="mono" style="background:var(--accent)">+</span><div class="t"><h2 id="sheetTitle">Stok girişi</h2><small>Tedarikçiden aldığınız malları girin. Birim maliyet KDV dahil.</small></div></div>
+    <form id="purForm" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
+      <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr">
+        <label class="f">Tedarikçi<select id="purSup" required><option value="">Seçin</option>${stock.suppliers.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label>
+        <label class="f">Tarih<input type="date" id="purDate" value="${today}" required></label>
+        <label class="f">Belge no<input type="text" id="purDoc" maxlength="60" placeholder="isteğe bağlı"></label>
+      </div>
+      <datalist id="prodList">${productOptions()}</datalist>
+      <div class="lines" id="purLines"></div>
+      <div><button class="btn" type="button" id="purAdd"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 3v10M3 8h10"/></svg>Satır ekle</button></div>
+      <div class="card-h" style="border-top:1px solid var(--stroke);padding-top:10px"><span class="muted">Toplam</span><b id="purTotal" style="font:600 18px var(--display)">0 ₺</b></div>
+      <div id="purRes"></div>
+      ${dlgFoot(`<button class="btn primary" type="submit" id="purSave">Kaydet</button>`)}
+    </form>`, true);
+  const addLine = () => {
+    const d = document.createElement("div"); d.className = "line";
+    d.innerHTML = `<label class="f pick">Ürün (barkod)<input type="text" list="prodList" class="lbc" required placeholder="Ürün adı ya da barkod yazın"></label>
+      <label class="f">Adet<input type="number" class="lqty" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label class="f">Birim maliyet ₺<input type="number" class="lcost" min="0" step="0.01" inputmode="decimal" required></label>
+      <button class="icon-btn flat" type="button" aria-label="Satırı sil" style="margin-bottom:0">✕</button>
+      <span class="tot"></span>`;
+    $("#purLines").appendChild(d);
+    const bc = d.querySelector(".lbc"), q = d.querySelector(".lqty"), c = d.querySelector(".lcost"), t = d.querySelector(".tot");
+    const upd = () => {
+      const it = stock.items.find((i) => i.barcode === bc.value);
+      t.textContent = it ? it.name + (q.value && c.value ? " — " + money(q.value * c.value) : "") : (bc.value ? "Listede olmayan barkod; yeni ürün olarak eklenir" : "");
+      $("#purTotal").textContent = money($$("#purLines .line").reduce((a, l) => a + (Number(l.querySelector(".lqty").value) || 0) * (Number(l.querySelector(".lcost").value) || 0), 0));
+    };
+    bc.addEventListener("change", () => { if (!c.value && lastCost(bc.value) !== "") c.value = lastCost(bc.value); upd(); });
+    [bc, q, c].forEach((x) => x.addEventListener("input", upd));
+    d.querySelector("button").onclick = () => { if ($$("#purLines .line").length > 1) { d.remove(); upd(); } };
+    bc.focus();
+  };
+  addLine();
+  $("#purAdd").onclick = addLine;
+  $("#purForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const lines = $$("#purLines .line").map((l) => ({ barcode: l.querySelector(".lbc").value.trim(), qty: String(Number(l.querySelector(".lqty").value)), unit_cost: String(Number(l.querySelector(".lcost").value)) }));
+    const b = $("#purSave"); b.disabled = true;
+    try { await authed("app_purchase_save", { p_supplier: Number($("#purSup").value), p_date: $("#purDate").value, p_doc: $("#purDoc").value, p_note: null, p_lines: lines }); closeSheet(); stTab = "alislar"; await load(); }
+    catch (err) { $("#purRes").innerHTML = `<div class="result err">${esc(err.message)}</div>`; b.disabled = false; }
+  };
+}
+$("#stNewPur").onclick = openPurchase;
+
+function openProduct(bc) {
+  const it = stock.items.find((i) => i.barcode === bc); if (!it) return;
+  const h = stock.history[bc] || [];
+  openDialog(`<div class="mhead"><span class="mono" style="background:var(--c1)">ST</span><div class="t"><h2 id="sheetTitle" style="font-size:15px">${esc(it.name)}</h2><small>${esc(bc)}</small></div><span class="qty ${qtyClass(it)}">${it.start_date ? fq(it.stock) + " adet" : "Takipte değil"}</span></div>
+    ${it.start_date ? `<div class="statrow"><div><small>Giriş</small><b>${fq(it.in_qty)}</b></div><div><small>Satış</small><b>−${fq(it.out_qty)}</b></div><div><small>İade</small><b>+${fq(it.ret_qty)}</b></div><div><small>Sayım farkı</small><b>${Number(it.adj_qty) > 0 ? "+" : ""}${fq(it.adj_qty)}</b></div><div><small>Stok</small><b>${fq(it.stock)}</b></div></div>
+    <div class="small muted">Takip başlangıcı ${dTR(it.start_date)}. Bu tarihten sonraki pazaryeri satışları stoktan, müşteri iadeleri stoğa otomatik işlenir.</div>` : `<div class="note info"><span>Bu ürünün stok takibi başlamadı. Elinizdeki adedi aşağıya girip <b>Sayımı kaydet</b> deyin ya da bir stok girişi yapın.</span></div>`}
+    <div><h3 style="margin-bottom:6px">Alış geçmişi</h3>${h.length ? `<div class="scroll" style="margin:0"><table class="mini"><thead><tr><th>Tarih</th><th>Tedarikçi</th><th class="r">Adet</th><th class="r">Birim maliyet</th></tr></thead><tbody>${h.map((x) => `<tr><td>${dTR(x.date)}</td><td>${esc(x.supplier || "–")}</td><td class="r">${fq(x.qty)}</td><td class="r">${nf2.format(x.unit_cost)} ₺</td></tr>`).join("")}</tbody></table></div><div class="small muted" style="margin-top:6px">Ortalama maliyet: <b>${nf2.format(it.avg_cost)} ₺</b> — kâr-zarar bu maliyetle hesaplanır.</div>` : `<div class="small muted">Alış kaydı yok.</div>`}</div>
+    <form id="cntForm" class="form-grid" style="grid-template-columns:1fr 1fr">
+      <label class="f">Sayım: elimdeki adet<input type="number" id="cntQty" min="0" step="1" inputmode="numeric" placeholder="${it.start_date ? fq(it.stock) : ""}"></label>
+      <label class="f">Kritik stok seviyesi<input type="number" id="critQty" min="0" step="1" inputmode="numeric" value="${it.critical ?? ""}" placeholder="ör. 10"></label>
+      <div id="cntRes" style="grid-column:1/-1"></div>
+      <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Sayımı kaydet</button><button class="btn" type="button" id="critSave">Kritik seviyeyi kaydet</button></div>
+    </form>
+    ${dlgFoot("")}`, true);
+  $("#cntForm").onsubmit = async (e) => {
+    e.preventDefault(); if ($("#cntQty").value === "") return;
+    try { const r = await authed("app_stock_count", { p_token: token, p_barcode: bc, p_counted: Number($("#cntQty").value), p_reason: "Sayım" }); $("#cntRes").innerHTML = `<div class="result ok">Kaydedildi. Fark: ${Number(r.diff) > 0 ? "+" : ""}${fq(r.diff)} adet.</div>`; await loadStock(); }
+    catch (err) { $("#cntRes").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
+  };
+  $("#critSave").onclick = async () => {
+    try { await authed("app_stock_critical", { p_barcode: bc, p_level: $("#critQty").value === "" ? null : Number($("#critQty").value) }); $("#cntRes").innerHTML = `<div class="result ok">Kritik seviye kaydedildi.</div>`; loadStock(); }
+    catch (err) { $("#cntRes").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
+  };
+}
+
 // ── Kullanıcılar (sahip ve yöneticiler) ──
 async function loadUsers() {
   try { renderUsers(await authed("app_users")); } catch (e) { $("#userList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -740,8 +971,8 @@ function renderUsers(list) {
     const st = !u.active ? ["needs_keys", "Pasif"] : u.password_set ? ["active", "Aktif"] : u.invite_pending ? ["waiting_module", "Davet bekliyor"] : ["error", "Davet süresi doldu"];
     const seen = u.last_seen ? "Son giriş " + new Date(u.last_seen).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Henüz giriş yapmadı";
     return `<div class="exp-row" style="flex-wrap:wrap">
-      <span style="min-width:0"><b style="font-size:14px;font-weight:600">${esc(u.display_name)}</b> <span class="status ${st[0]}" style="margin-left:6px">${st[1]}</span>${u.is_me ? ` <span class="small muted">(siz)</span>` : ""}<br><span class="small muted">Kullanıcı adı: ${esc(u.username)} · ${u.role === "admin" ? "Yönetici" : "Kullanıcı"} · ${seen}</span></span>
-      ${u.is_me ? "" : `<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-urole="${u.id}" data-to="${u.role === "admin" ? "user" : "admin"}">${u.role === "admin" ? "Kullanıcı yap" : "Yönetici yap"}</button><button class="btn" type="button" data-uinv="${u.id}">Yeni davet kodu</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>`}
+      <span style="min-width:0"><b style="font-size:14px;font-weight:600">${esc(u.display_name)}</b> <span class="status ${st[0]}" style="margin-left:6px">${st[1]}</span>${u.is_me ? ` <span class="small muted">(siz)</span>` : ""}<br><span class="small muted">Kullanıcı adı: ${esc(u.username)} · ${seen}</span></span>
+      ${u.is_me ? "" : `<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-uinv="${u.id}">Yeni davet kodu</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>`}
       <div data-uout="${u.id}" style="flex-basis:100%"></div>
     </div>`; }).join("");
   $$("[data-uinv]").forEach((b) => b.onclick = async () => {
@@ -761,7 +992,7 @@ const codeBox = (code, pre = "") => `<div class="result ok" style="margin-top:8p
 $("#userForm").addEventListener("submit", async (e) => {
   e.preventDefault(); const b = e.target.querySelector("button[type=submit]"); b.disabled = true; $("#uResult").innerHTML = "";
   try {
-    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value, p_role: $("#uRole").value });
+    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value });
     $("#uResult").innerHTML = codeBox(r.invite_code, `<b>${esc($("#uDisplay").value)}</b> eklendi. Kullanıcı adı: <b>${esc(r.username)}</b>. `);
     $("#uDisplay").value = ""; $("#uName").value = ""; loadUsers();
   } catch (err) { $("#uResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
