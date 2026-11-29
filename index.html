@@ -546,10 +546,11 @@ const MP = {
 };
 const STATUS = { active: "Bağlı", waiting_module: "Bilgiler kayıtlı", needs_keys: "Test bekliyor", error: "Bağlantı hatası" };
 
-const PERIODS = [["this", "Bu ay"], ["last", "Geçen ay"], ["3m", "Son 3 ay"], ["6m", "Son 6 ay"], ["ytd", "Bu yıl"], ["12m", "12 ay"]];
+const PERIODS = [["this", "Bu ay"], ["last", "Geçen ay"], ["3m", "Son 3 ay"], ["6m", "Son 6 ay"], ["ytd", "Bu yıl"]];
+if (!PERIODS.some(([k]) => k === period)) period = "this";
 function range(p) {
   const n = new Date(), y = n.getFullYear(), m = n.getMonth();
-  return ({ this: [new Date(y, m, 1), n], last: [new Date(y, m - 1, 1), new Date(y, m, 0)], "3m": [new Date(y, m - 2, 1), n], "6m": [new Date(y, m - 5, 1), n], ytd: [new Date(y, 0, 1), n], "12m": [new Date(y, m - 11, 1), n] })[p] || [new Date(y, m, 1), n];
+  return ({ this: [new Date(y, m, 1), n], last: [new Date(y, m - 1, 1), new Date(y, m, 0)], "3m": [new Date(y, m - 2, 1), n], "6m": [new Date(y, m - 5, 1), n], ytd: [new Date(y, 0, 1), n] })[p] || [new Date(y, m, 1), n];
 }
 
 // ── senkron durumu ──
@@ -1044,7 +1045,7 @@ $("#syncBtn").onclick = async () => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // ── Sürüm ve güncelleme ──
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 let remoteVer = null;
 const verNum = (v) => String(v || "0").split(".").map((x) => parseInt(x, 10) || 0);
 const isNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
