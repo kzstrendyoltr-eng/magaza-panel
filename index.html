@@ -317,16 +317,6 @@ details[open] summary .chev{transform:rotate(180deg)}
       <label class="f">Şifre<input type="password" id="loginPass" autocomplete="current-password" required></label>
       <div class="err" id="loginErr" role="alert"></div>
       <button class="btn primary" type="submit" id="loginBtn">Giriş yap</button>
-      <button class="btn ghost" type="button" id="toInvite" style="justify-content:center;color:var(--accent)">Davet kodum var</button>
-    </form>
-    <form id="inviteForm" autocomplete="off" hidden>
-      <label class="f">Kullanıcı<select id="invUser" required></select></label>
-      <label class="f">Davet kodu<input type="text" id="invCode" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required></label>
-      <label class="f">Yeni şifre (en az 8 karakter)<input type="password" id="invPass" autocomplete="new-password" minlength="8" required></label>
-      <label class="f">Yeni şifre tekrar<input type="password" id="invPass2" autocomplete="new-password" minlength="8" required></label>
-      <div class="err" id="invErr" role="alert"></div>
-      <button class="btn primary" type="submit" id="invBtn">Şifremi belirle ve gir</button>
-      <button class="btn ghost" type="button" id="toLogin" style="justify-content:center">Girişe dön</button>
     </form>
     <form id="setupForm" autocomplete="off" hidden>
       <label class="f">Kurulum kodu<input type="text" id="setupCode" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" required></label>
@@ -398,12 +388,14 @@ details[open] summary .chev{transform:rotate(180deg)}
   <section class="view" id="v-kullanicilar">
     <div class="card">
       <div class="card-h"><h2>Kullanıcı ekle</h2></div>
-      <div class="small muted">Kişiye bir davet kodu verilir; panelde "Davet kodum var" ile kendi şifresini kendisi belirler. Siz onun şifresini bilmezsiniz. Kod 7 gün geçerlidir.</div>
+      <div class="small muted">Yeni kullanıcıya geçici bir şifre verin. İlk girişte kendi şifresini belirlemesi istenir; sonrasında onun şifresini siz de bilmezsiniz. Eklenen kullanıcılar tam yetkilidir.</div>
       <form class="form-grid" id="userForm" style="grid-template-columns:1fr 1fr">
         <label class="f">Ad soyad<input type="text" id="uDisplay" maxlength="60" required></label>
         <label class="f">Kullanıcı adı<input type="text" id="uName" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="ör. ahmet" required></label>
+        <label class="f" style="grid-column:1/-1">Geçici şifre (en az 6 karakter)<input type="text" id="uTemp" minlength="6" maxlength="60" autocomplete="off" spellcheck="false" required></label>
+        <div class="small muted" style="grid-column:1/-1">Kişi bu şifreyle ilk girişini yapar ve hemen kendi şifresini belirlemesi istenir.</div>
         <div id="uResult" style="grid-column:1/-1"></div>
-        <div style="grid-column:1/-1"><button class="btn primary" type="submit">Davet kodu oluştur</button></div>
+        <div style="grid-column:1/-1"><button class="btn primary" type="submit">Kullanıcıyı ekle</button></div>
       </form>
     </div>
     <div class="card"><div class="card-h"><h2>Kullanıcılar</h2></div><div id="userList"><div class="empty">Yükleniyor…</div></div></div>
@@ -446,7 +438,7 @@ let me = { role: "user", name: null };
 let report = null, products = [], markets = [], period = store.get("mp_period") || "this", tab = "ozet";
 
 // ── sunucu ──
-const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", DAVET_HATALI: "Kullanıcı adı veya davet kodu hatalı (ya da kodun süresi dolmuş).", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", KENDINE_YAPAMAZ: "Bu işlemi kendi hesabınıza uygulayamazsınız.", TEDARIKCI_SEC: "Tedarikçi seçin.", SATIR_HATALI: "Her satırda ürün, adet ve birim maliyet dolu olmalı.", TEDARIKCI_KULLANIMDA: "Bu tedarikçinin alış kayıtları var; önce alışları silin.", ADET_HATALI: "Geçerli bir adet girin.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
+const ERR = { GIRIS_HATALI: "Kullanıcı adı veya şifre hatalı.", GECICI_KISA: "Geçici şifre en az 6 karakter olmalı.", SIFRE_AYNI: "Yeni şifre, geçici/eski şifreyle aynı olamaz.", KULLANICI_ADI_GECERSIZ: "Kullanıcı adı 3-30 karakter olmalı; harf, rakam, nokta, tire içerebilir.", KULLANICI_VAR: "Bu kullanıcı adı zaten var.", AD_GEREKLI: "Ad soyad gerekli.", YETKI_YOK: "Bu işlem için yetkiniz yok.", KENDINE_YAPAMAZ: "Bu işlemi kendi hesabınıza uygulayamazsınız.", TEDARIKCI_SEC: "Tedarikçi seçin.", SATIR_HATALI: "Her satırda ürün, adet ve birim maliyet dolu olmalı.", TEDARIKCI_KULLANIMDA: "Bu tedarikçinin alış kayıtları var; önce alışları silin.", ADET_HATALI: "Geçerli bir adet girin.", BULUNAMADI: "Kullanıcı bulunamadı.", SIFRE_HATALI: "Şifre hatalı.", KOD_HATALI: "Kurulum kodu hatalı.", SIFRE_KISA: "Şifre en az 8 karakter olmalı.", COK_DENEME: "Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin.", ZATEN_KURULU: "Şifre zaten belirlenmiş; giriş yapın." };
 async function rpc(fn, args = {}) {
   let r;
   try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: JSON.stringify(args) }); }
@@ -469,15 +461,14 @@ async function showGate(msg) {
   let st = null; try { st = await rpc("app_status"); } catch (e) { $("#loginErr").textContent = e.message; }
   let names = []; try { names = await rpc("app_login_names"); } catch {}
   const opts = names.map((x) => `<option value="${esc(x.u)}">${esc(x.n)}</option>`).join("");
-  $("#loginUser").innerHTML = opts; $("#invUser").innerHTML = opts;
+  $("#loginUser").innerHTML = opts;
   $("#loginUser").closest("label").hidden = !names.length;
   const last = store.get("mp_last_user"); if (last && names.some((x) => x.u === last)) $("#loginUser").value = last;
   const setup = st && !st.password_set;
-  $("#loginForm").hidden = setup; $("#setupForm").hidden = !setup; $("#inviteForm").hidden = true;
+  $("#loginForm").hidden = setup; $("#setupForm").hidden = !setup;
   $("#gateTitle").textContent = setup ? "İlk kurulum" : "Mağaza Paneli";
   $("#gateSub").textContent = setup ? "Size verilen kurulum kodunu girip panelin şifresini belirleyin. Kod tek kullanımlıktır." : (msg || "Devam etmek için şifrenizi girin.");
   setTimeout(() => (setup ? $("#setupCode") : $("#loginPass")).focus(), 50);
-  $("#toInvite").hidden = !names.length;
 }
 async function enter(tok) {
   token = tok; store.set("mp_token", tok);
@@ -487,6 +478,7 @@ async function enter(tok) {
   $("#meName").hidden = !me.name; $("#meName").textContent = me.name || "";
   $("#gate").hidden = true; $("#app").hidden = false; route(); load();
   if (owner) loadUsers();
+  if (me.must_change) openPw(true);
 }
 const canKeys = () => me.role === "owner" || me.role === "admin";
 $("#loginForm").addEventListener("submit", async (e) => {
@@ -502,16 +494,6 @@ $("#setupForm").addEventListener("submit", async (e) => {
   const b = $("#setupBtn"); b.disabled = true;
   try { const r = await rpc("app_setup", { p_code: $("#setupCode").value.trim().toUpperCase(), p_new: $("#setupPass").value }); enter(r.token); }
   catch (err) { $("#setupErr").textContent = err.message; }
-  b.disabled = false;
-});
-$("#toInvite").onclick = () => { $("#loginForm").hidden = true; $("#inviteForm").hidden = false; $("#gateTitle").textContent = "Davet ile giriş"; $("#gateSub").textContent = "Size verilen kullanıcı adı ve davet koduyla kendi şifrenizi belirleyin."; $("#invUser").value = $("#loginUser").value || $("#invUser").value; setTimeout(() => $("#invUser").focus(), 30); };
-$("#toLogin").onclick = () => showGate();
-$("#inviteForm").addEventListener("submit", async (e) => {
-  e.preventDefault(); $("#invErr").textContent = "";
-  if ($("#invPass").value !== $("#invPass2").value) { $("#invErr").textContent = "Şifreler aynı değil."; return; }
-  const b = $("#invBtn"); b.disabled = true;
-  try { const r = await rpc("app_accept_invite", { p_user: $("#invUser").value, p_code: $("#invCode").value, p_new: $("#invPass").value, p_agent: navigator.userAgent.slice(0, 120) }); enter(r.token); }
-  catch (err) { $("#invErr").textContent = err.message; }
   b.disabled = false;
 });
 $("#outBtn").onclick = async () => { try { await rpc("app_logout", { p_token: token }); } catch {} showGate("Çıkış yaptınız."); };
@@ -763,7 +745,7 @@ function openSheet(code) {
     } catch (err) { $("#mpResult").innerHTML = `<div class="result err">Kaydedilemedi: ${esc(err.message)}</div>`; save.disabled = false; save.textContent = "Tekrar dene"; }
   });
 }
-function closeSheet() { $("#sheet").className = "sheet"; $("#overlay").classList.remove("open"); $("#overlay").setAttribute("aria-hidden", "true"); $("#sheet").innerHTML = ""; }
+function closeSheet() { if (forcePw) return; $("#sheet").className = "sheet"; $("#overlay").classList.remove("open"); $("#overlay").setAttribute("aria-hidden", "true"); $("#sheet").innerHTML = ""; }
 $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeSheet(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#overlay").classList.contains("open")) closeSheet(); });
 
@@ -976,58 +958,67 @@ async function loadUsers() {
 function renderUsers(list) {
   if (!list.length) { $("#userList").innerHTML = `<div class="empty">Henüz kullanıcı yok.</div>`; return; }
   $("#userList").innerHTML = list.map((u) => {
-    const st = !u.active ? ["needs_keys", "Pasif"] : u.password_set ? ["active", "Aktif"] : u.invite_pending ? ["waiting_module", "Davet bekliyor"] : ["error", "Davet süresi doldu"];
+    const st = !u.active ? ["needs_keys", "Pasif"] : u.must_change ? ["waiting_module", "Geçici şifrede"] : ["active", "Aktif"];
     const seen = u.last_seen ? "Son giriş " + new Date(u.last_seen).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Henüz giriş yapmadı";
     return `<div class="exp-row" style="flex-wrap:wrap">
       <span style="min-width:0"><b style="font-size:14px;font-weight:600">${esc(u.display_name)}</b> <span class="status ${st[0]}" style="margin-left:6px">${st[1]}</span>${u.is_me ? ` <span class="small muted">(siz)</span>` : ""}<br><span class="small muted">Kullanıcı adı: ${esc(u.username)} · ${seen}</span></span>
-      ${u.is_me ? "" : `<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-uinv="${u.id}">Yeni davet kodu</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>`}
+      ${u.is_me ? "" : `<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" data-uinv="${u.id}">Geçici şifre ver</button><button class="btn" type="button" data-uact="${u.id}" data-to="${!u.active}">${u.active ? "Pasifleştir" : "Etkinleştir"}</button><button class="x" type="button" data-udel="${u.id}">Sil</button></span>`}
       <div data-uout="${u.id}" style="flex-basis:100%"></div>
     </div>`; }).join("");
-  $$("[data-uinv]").forEach((b) => b.onclick = async () => {
-    b.disabled = true;
-    try { const r = await authed("app_user_invite", { p_id: Number(b.dataset.uinv) }); $(`[data-uout="${b.dataset.uinv}"]`).innerHTML = codeBox(r.invite_code, "Eski şifresi ve oturumları iptal edildi. "); }
-    catch (e) { $(`[data-uout="${b.dataset.uinv}"]`).innerHTML = `<div class="result err">${esc(e.message)}</div>`; }
-    b.disabled = false;
+  $$("[data-uinv]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.uinv, out = $(`[data-uout="${id}"]`);
+    out.innerHTML = `<form class="form-grid" style="grid-template-columns:1fr auto auto;margin-top:8px;align-items:end"><label class="f">Geçici şifre (en az 6 karakter)<input type="text" minlength="6" maxlength="60" autocomplete="off" spellcheck="false" required></label><button class="btn primary" type="submit">Kaydet</button><button class="btn" type="button">Vazgeç</button></form>`;
+    const f = out.querySelector("form"); f.querySelector("input").focus();
+    f.querySelector("button[type=button]").onclick = () => { out.innerHTML = ""; };
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const pw = f.querySelector("input").value;
+      try { await authed("app_user_reset", { p_id: Number(id), p_temp: pw }); out.innerHTML = `<div class="result ok" style="margin-top:8px">Geçici şifre verildi. Açık oturumları kapatıldı; ilk girişte kendi şifresini belirleyecek.</div>`; loadUsers(); }
+      catch (err) { out.insertAdjacentHTML("beforeend", `<div class="result err" style="margin-top:8px">${esc(err.message)}</div>`); }
+    };
   });
-  $$("[data-urole]").forEach((b) => b.onclick = async () => { b.disabled = true; try { await authed("app_user_set", { p_id: Number(b.dataset.urole), p_role: b.dataset.to }); loadUsers(); } catch { b.disabled = false; } });
   $$("[data-uact]").forEach((b) => b.onclick = async () => { b.disabled = true; try { await authed("app_user_set", { p_id: Number(b.dataset.uact), p_active: b.dataset.to === "true" }); loadUsers(); } catch { b.disabled = false; } });
   $$("[data-udel]").forEach((b) => b.onclick = async () => {
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Emin misiniz?"; return; }
     b.disabled = true; try { await authed("app_user_delete", { p_id: Number(b.dataset.udel) }); loadUsers(); } catch { b.disabled = false; }
   });
 }
-const codeBox = (code, pre = "") => `<div class="result ok" style="margin-top:8px">${pre}Davet kodu: <b style="font-size:16px;letter-spacing:.05em;font-family:ui-monospace,Consolas,monospace">${esc(code)}</b><br><span class="small">Bu kod bir daha gösterilmez; kişiye iletin. 7 gün geçerli, tek kullanımlık.</span></div>`;
 $("#userForm").addEventListener("submit", async (e) => {
   e.preventDefault(); const b = e.target.querySelector("button[type=submit]"); b.disabled = true; $("#uResult").innerHTML = "";
   try {
-    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value });
-    $("#uResult").innerHTML = codeBox(r.invite_code, `<b>${esc($("#uDisplay").value)}</b> eklendi. Kullanıcı adı: <b>${esc(r.username)}</b>. `);
-    $("#uDisplay").value = ""; $("#uName").value = ""; loadUsers();
+    const r = await authed("app_user_save", { p_display: $("#uDisplay").value, p_username: $("#uName").value, p_temp: $("#uTemp").value });
+    $("#uResult").innerHTML = `<div class="result ok"><b>${esc($("#uDisplay").value)}</b> eklendi. Kullanıcı adı: <b>${esc(r.username)}</b>. Geçici şifresini kişiye iletin; ilk girişte kendi şifresini belirleyecek.</div>`;
+    $("#uDisplay").value = ""; $("#uName").value = ""; $("#uTemp").value = ""; loadUsers();
   } catch (err) { $("#uResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
   b.disabled = false;
 });
 
 // ── şifre değiştir ──
-$("#pwBtn").onclick = () => {
+let forcePw = false;
+$("#pwBtn").onclick = () => openPw(false);
+function openPw(force) {
+  forcePw = force;
+  $("#sheet").className = "sheet";
   $("#sheet").innerHTML = `
-    <div class="mhead"><span class="mono" style="background:var(--accent)">🔒</span><div class="t"><h2 id="sheetTitle">Şifreyi değiştir</h2><small>Diğer tüm cihazlarda oturum kapanır.</small></div></div>
+    <div class="mhead"><span class="mono" style="background:var(--accent)">🔒</span><div class="t"><h2 id="sheetTitle">${force ? "Kendi şifrenizi belirleyin" : "Şifreyi değiştir"}</h2><small>${force ? "Geçici şifreyle giriş yaptınız. Devam etmek için yalnızca sizin bildiğiniz yeni bir şifre belirleyin." : "Diğer tüm cihazlarda oturum kapanır."}</small></div></div>
     <form id="pwForm" style="display:flex;flex-direction:column;gap:12px">
-      <label class="f">Mevcut şifre<input type="password" id="pwOld" autocomplete="current-password" required></label>
+      <label class="f">${force ? "Geçici şifre" : "Mevcut şifre"}<input type="password" id="pwOld" autocomplete="current-password" required></label>
       <label class="f">Yeni şifre (en az 8 karakter)<input type="password" id="pwNew" autocomplete="new-password" minlength="8" required></label>
       <label class="f">Yeni şifre tekrar<input type="password" id="pwNew2" autocomplete="new-password" minlength="8" required></label>
       <div id="mpResult"></div>
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="mpClose">Kapat</button><button class="btn primary" type="submit" id="pwSave">Değiştir</button></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">${force ? `<button class="btn" type="button" id="mpOut">Çıkış yap</button>` : `<button class="btn" type="button" id="mpClose">Kapat</button>`}<button class="btn primary" type="submit" id="pwSave">${force ? "Kaydet ve devam et" : "Değiştir"}</button></div>
     </form>`;
   $("#overlay").classList.add("open"); togglePane(false);
-  $("#mpClose").onclick = closeSheet;
+  setTimeout(() => $("#pwOld")?.focus(), 50);
+  if (force) $("#mpOut").onclick = () => { forcePw = false; closeSheet(); $("#outBtn").click(); };
+  else $("#mpClose").onclick = closeSheet;
   $("#pwForm").onsubmit = async (e) => {
     e.preventDefault();
     if ($("#pwNew").value !== $("#pwNew2").value) { $("#mpResult").innerHTML = `<div class="result err">Yeni şifreler aynı değil.</div>`; return; }
     $("#pwSave").disabled = true;
-    try { const r = await authed("app_change_password", { p_old: $("#pwOld").value, p_new: $("#pwNew").value }); token = r.token; store.set("mp_token", token); $("#mpResult").innerHTML = `<div class="result ok">Şifre değişti.</div>`; setTimeout(closeSheet, 1200); }
+    try { const r = await authed("app_change_password", { p_old: $("#pwOld").value, p_new: $("#pwNew").value }); token = r.token; store.set("mp_token", token); me.must_change = false; forcePw = false; $("#mpResult").innerHTML = `<div class="result ok">Şifre kaydedildi.</div>`; setTimeout(closeSheet, 1000); }
     catch (err) { $("#mpResult").innerHTML = `<div class="result err">${esc(err.message)}</div>`; $("#pwSave").disabled = false; }
   };
-};
+}
 
 // ── şimdi güncelle ──
 $("#syncBtn").onclick = async () => {
@@ -1045,7 +1036,7 @@ $("#syncBtn").onclick = async () => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 // ── Sürüm ve güncelleme ──
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.4.0";
 let remoteVer = null;
 const verNum = (v) => String(v || "0").split(".").map((x) => parseInt(x, 10) || 0);
 const isNewer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
