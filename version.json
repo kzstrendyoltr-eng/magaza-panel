@@ -1,0 +1,9 @@
+{
+  "version": "1.3.0",
+  "date": "2026-11-29",
+  "notes": [
+    "Sağ üstte sürüm düğmesi: tıklayınca yeni sürüm varsa gösterir ve yükler",
+    "Stok takibi: tedarikçiler, alışlar, sayım ve kritik seviye",
+    "Kullanıcılar menünün en altına alındı"
+  ]
+}

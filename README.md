@@ -27,3 +27,6 @@ Pazaryeri satışlarının kâr-zarar paneli. Sayfa GitHub Pages'te, veriler Sup
 `index.html` değiştirilip `main` dalına gönderilir; Pages 1-2 dakikada yeniler. Uygulama olarak eklenmiş cihazlar bir sonraki açılışta yeni sürümü alır.
 
 `.github/workflows/keepalive.yml` haftada iki kez küçük bir istek atarak ücretsiz Supabase projesinin duraklatılmasını önler.
+
+## Sürüm yayınlama
+Her güncellemede iki yeri aynı numaraya getirin: `index.html` içindeki `APP_VERSION` ve `version.json` (`version`, `date`, `notes`). Panel sağ üstteki sürüm düğmesiyle `version.json`'u denetler; yayındaki sürüm daha yeniyse "Güncelle ve yükle" önbelleği temizleyip yeni sürümü açar.
